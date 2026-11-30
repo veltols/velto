@@ -4,7 +4,7 @@
             'name' => 'Standard Delivery',
             'rate' => 200,
             'min_order_amount' => 3000,
-            'notes' => 'Delivery within 3-5 business days'
+            'notes' => 'Delivery within 4-5 business days'
         ];
     @endphp
     @section('title', $product->name)
@@ -17,6 +17,12 @@
         <meta property="product:price:currency" content="PKR">
         @php
             $schemaImages = $product->images->sortByDesc('is_primary')->map(fn ($img) => url('storage/' . $img->image_path))->values()->all();
+            $price = (float) ($product->sale_price ?? $product->base_price);
+            // Same free shipping rule as ShippingRate::getEffectiveRate()
+            $freeFrom = (float) ($shippingConfig['min_order_amount'] ?? 0);
+            $shippingCost = $freeFrom > 0 && $price >= $freeFrom ? 0 : (float) $shippingConfig['rate'];
+            $inStock = $product->variants->isEmpty() || $product->variants->contains(fn ($v) => $v->stock_quantity > 0);
+            $days = fn (int $min, int $max) => ['@type' => 'QuantitativeValue', 'minValue' => $min, 'maxValue' => $max, 'unitCode' => 'DAY'];
             $productSchema = array_filter([
                 '@context' => 'https://schema.org/',
                 '@type' => 'Product',
@@ -33,9 +39,26 @@
                     'price' => (string) ($product->sale_price ?? $product->base_price),
                     'itemCondition' => 'https://schema.org/NewCondition',
                     // Sizes with no stock are sold as made to order
-                    'availability' => $product->variants->isEmpty() || $product->variants->contains(fn ($v) => $v->stock_quantity > 0)
-                        ? 'https://schema.org/InStock'
-                        : 'https://schema.org/BackOrder',
+                    'availability' => $inStock ? 'https://schema.org/InStock' : 'https://schema.org/BackOrder',
+                    'shippingDetails' => [
+                        '@type' => 'OfferShippingDetails',
+                        'shippingRate' => ['@type' => 'MonetaryAmount', 'value' => $shippingCost, 'currency' => 'PKR'],
+                        'shippingDestination' => ['@type' => 'DefinedRegion', 'addressCountry' => 'PK'],
+                        // Delivery takes 4-5 days; made to order pairs need 2-4 days before dispatch
+                        'deliveryTime' => [
+                            '@type' => 'ShippingDeliveryTime',
+                            'handlingTime' => $inStock ? $days(0, 0) : $days(2, 4),
+                            'transitTime' => $days(4, 5),
+                        ],
+                    ],
+                    'hasMerchantReturnPolicy' => [
+                        '@type' => 'MerchantReturnPolicy',
+                        'applicableCountry' => 'PK',
+                        'returnPolicyCategory' => 'https://schema.org/MerchantReturnFiniteReturnWindow',
+                        'merchantReturnDays' => 7,
+                        // Exchange only, no money back
+                        'refundType' => 'https://schema.org/ExchangeRefund',
+                    ],
                 ],
             ]);
         @endphp
@@ -448,7 +471,7 @@
                             </div>
                             <div class="flex items-center gap-2">
                                 <svg class="w-4 h-4 text-blue-600 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8l1 12h12L19 8M10 12v4M14 12v4"/></svg>
-                                <span class="font-medium text-gray-800 leading-tight">3–5 Days Delivery</span>
+                                <span class="font-medium text-gray-800 leading-tight">4–5 Days Delivery</span>
                             </div>
                             <div class="flex items-center gap-2">
                                 <svg class="w-4 h-4 text-amber-600 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
@@ -484,7 +507,7 @@
                                 </span>
                             </button>
                             <div x-show="activeTab === 'shipping'" x-collapse class="pb-5 prose prose-sm text-gray-600 text-xs leading-relaxed">
-                                <p>We offer Cash On Delivery across Pakistan. Delivery typically takes 3-5 business days. We provide a hassle-free 7-day exchange policy for unworn items in original packaging.</p>
+                                <p>We offer Cash On Delivery across Pakistan. Delivery typically takes 4-5 business days. We provide a hassle-free 7-day exchange policy for unworn items in original packaging.</p>
                             </div>
                         </div>
                     </div>

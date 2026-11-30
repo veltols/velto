@@ -36,7 +36,7 @@ class ProductController extends Controller
             'name' => $shippingRate ? $shippingRate->name : 'Standard Delivery',
             'rate' => $shippingRate ? (float)$shippingRate->rate : 200.0,
             'min_order_amount' => $shippingRate && $shippingRate->min_order_amount !== null ? (float)$shippingRate->min_order_amount : null,
-            'notes' => $shippingRate ? $shippingRate->notes : 'Delivery within 3-5 business days',
+            'notes' => $shippingRate ? $shippingRate->notes : 'Delivery within 4-5 business days',
         ];
 
         return view('products.show', compact('product', 'relatedProducts', 'reviews', 'averageRating', 'ratingBreakdown', 'reviewsCount', 'shippingConfig'));

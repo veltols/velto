@@ -301,8 +301,8 @@
                                         <h3 class="text-sm font-bold text-amber-800">📦 Open Box Policy</h3>
                                         <div class="mt-2 text-sm text-amber-900 space-y-1.5">
                                             <p>✅ You can <strong>open the box and inspect your order</strong> before making the payment to the courier.</p>
-                                            <p>❌ <strong>Do not wear the shoes.</strong> If the shoes are worn, the return or refund will not be accepted.</p>
-                                            <p class="pt-1 text-xs text-amber-700 font-medium">Once worn, the item is considered accepted and cannot be returned.</p>
+                                            <p>❌ <strong>Do not wear the shoes.</strong> Worn shoes cannot be returned or exchanged.</p>
+                                            <p class="pt-1 text-xs text-amber-700 font-medium">Once worn, the item is considered accepted.</p>
                                         </div>
                                     </div>
                                 </div>
