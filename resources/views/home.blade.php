@@ -32,15 +32,9 @@
                                 <div class="max-w-3xl text-white flex flex-col items-center justify-center swiper-slide-content py-2 px-4 sm:py-6 sm:px-8" style="background: radial-gradient(ellipse at center, rgba(0,0,0,0.5) 0%, rgba(0,0,0,0) 85%); border-radius: 16px;">
                                     {{-- Main Title --}}
                                     @if($slide->title)
-                                        @if($index === 0)
-                                            <h1 class="text-xl sm:text-3xl md:text-5xl lg:text-6xl font-serif font-normal tracking-wide text-white mb-1.5 sm:mb-3 leading-tight hero-text-shadow">
-                                                {!! nl2br(e($slide->title)) !!}
-                                            </h1>
-                                        @else
-                                            <h2 class="text-xl sm:text-3xl md:text-5xl lg:text-6xl font-serif font-normal tracking-wide text-white mb-1.5 sm:mb-3 leading-tight hero-text-shadow">
-                                                {!! nl2br(e($slide->title)) !!}
-                                            </h2>
-                                        @endif
+                                        <h2 class="text-xl sm:text-3xl md:text-5xl lg:text-6xl font-serif font-normal tracking-wide text-white mb-1.5 sm:mb-3 leading-tight hero-text-shadow">
+                                            {!! nl2br(e($slide->title)) !!}
+                                        </h2>
                                     @endif
 
                                     {{-- Subtitle / Description --}}
@@ -243,9 +237,9 @@
         <div class="relative h-full max-w-[1920px] mx-auto px-4 sm:px-6 lg:px-12 flex items-center">
             <div class="max-w-3xl text-white pt-20 animate-fade-in-up">
                 <span class="block text-xs md:text-sm font-bold uppercase tracking-[0.3em] mb-4 md:mb-6 text-white/70">Exquisite Craftsmanship</span>
-                <h1 class="text-4xl sm:text-5xl md:text-7xl lg:text-8xl font-serif font-bold leading-none mb-6 md:mb-8 tracking-tight">
+                <h2 class="text-4xl sm:text-5xl md:text-7xl lg:text-8xl font-serif font-bold leading-none mb-6 md:mb-8 tracking-tight">
                     Walk in <br> <span class="text-transparent bg-clip-text bg-gradient-to-r from-white to-gray-400">Excellence</span>
-                </h1>
+                </h2>
                 <p class="text-base md:text-lg lg:text-xl text-gray-300 mb-8 md:mb-12 max-w-lg font-light leading-relaxed tracking-wide">
                     Elevate your stride with our 2026 Artisan Collection. Where Italian heritage meets modern luxury.
                 </p>
@@ -261,6 +255,16 @@
         </div>
     </section>
     @endif
+
+    <!-- Page Heading -->
+    <section class="bg-white border-b border-gray-100">
+        <div class="max-w-3xl mx-auto px-4 sm:px-6 py-8 sm:py-10 text-center">
+            <h1 class="text-2xl sm:text-3xl font-serif font-bold text-gray-900">Men's Leather Shoes in Pakistan</h1>
+            <p class="mt-3 text-sm sm:text-base text-gray-600 leading-relaxed">
+                Leather loafers, suede loafers, formal shoes and slippers by Velto, with cash on delivery across Pakistan.
+            </p>
+        </div>
+    </section>
 
     <!-- Categories Section -->
     <section class="py-16 sm:py-20 bg-white border-b border-gray-100">

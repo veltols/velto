@@ -258,10 +258,13 @@
                                 @elseif(isset($category))
                                     {{ $category->name }}
                                 @else
-                                    All Products
+                                    Men's Leather Shoes
                                 @endif
                             </h1>
                             <span class="text-xs text-gray-500 font-medium">{{ $products->total() }} Products</span>
+                            @if(isset($category) && $category->description && !request('search'))
+                                <p class="mt-2 text-sm text-gray-600 leading-relaxed max-w-2xl">{{ $category->description }}</p>
+                            @endif
                         </div>
 
                         <!-- Grid View Toggle Controls -->
