@@ -79,6 +79,47 @@
         </div>
     </div>
 @if(config('app.env') == 'production')
+@php
+    $trackedItems = $order->items->map(fn ($item) => [
+        'item_id' => (string) $item->product_id,
+        'item_name' => $item->product_name,
+        'item_variant' => $item->variant_info,
+        'price' => (float) $item->price,
+        'quantity' => (int) $item->quantity,
+    ])->values();
+@endphp
+<script>
+    // Meta and Google Analytics purchase, once per order
+    document.addEventListener('DOMContentLoaded', function () {
+        const key = 'purchase_tracked_{{ $order->id }}';
+        if (localStorage.getItem(key)) return;
+
+        const items = @json($trackedItems);
+        const orderNumber = @json($order->order_number);
+
+        if (typeof fbq !== 'undefined') {
+            fbq('track', 'Purchase', {
+                content_ids: items.map(item => item.item_id),
+                contents: items.map(item => ({ id: item.item_id, quantity: item.quantity, item_price: item.price })),
+                content_type: 'product',
+                value: {{ (float) $order->total }},
+                currency: 'PKR'
+            }, { eventID: orderNumber });
+        }
+
+        if (typeof gtag !== 'undefined') {
+            gtag('event', 'purchase', {
+                transaction_id: orderNumber,
+                value: {{ (float) $order->total }},
+                shipping: {{ (float) $order->shipping_cost }},
+                currency: 'PKR',
+                items: items
+            });
+        }
+
+        localStorage.setItem(key, '1');
+    });
+</script>
 <script>
     document.addEventListener('DOMContentLoaded', function () {
 

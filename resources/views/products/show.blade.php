@@ -1154,8 +1154,27 @@
                     if (this.variants) {
                         this.variants.forEach(v => v.stock_quantity = parseInt(v.stock_quantity));
                     }
-                    // TikTok ViewContent - Production only
+                    // View tracking - Production only
                     @if(config('app.env') == 'production')
+                        const viewPrice = Number(this.product.sale_price || this.product.base_price);
+
+                        if (typeof fbq !== 'undefined') {
+                            fbq('track', 'ViewContent', {
+                                content_ids: [String(this.product.id)],
+                                content_type: 'product',
+                                value: viewPrice,
+                                currency: 'PKR'
+                            });
+                        }
+
+                        if (typeof gtag !== 'undefined') {
+                            gtag('event', 'view_item', {
+                                currency: 'PKR',
+                                value: viewPrice,
+                                items: [{ item_id: String(this.product.id), item_name: this.product.name, price: viewPrice }]
+                            });
+                        }
+
                         if (typeof ttq !== 'undefined') {
                             ttq.track('ViewContent', {
                                 content_id: String(this.product.id),

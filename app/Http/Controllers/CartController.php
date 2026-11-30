@@ -125,8 +125,9 @@ class CartController extends Controller
             'cart_count' => $count,
             'cart_total' => 'PKR ' . number_format($total),
 
-            // TikTok tracking data
+            // Ad and analytics tracking data
             'product_id' => (string) $request->product_id,
+            'product_name' => Product::find($request->product_id)->name,
             'quantity' => (int) $request->quantity,
             'price' => $trackingPrice,
         ]);

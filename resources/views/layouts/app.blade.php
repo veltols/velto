@@ -111,6 +111,15 @@ fbq('track', 'PageView');
 src="https://www.facebook.com/tr?id=2259213124835399&ev=PageView&noscript=1"
 /></noscript>
 <!-- End Meta Pixel Code -->
+<!-- Google Analytics 4 -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-FSQSS4MC7R"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-FSQSS4MC7R');
+</script>
+<!-- End Google Analytics 4 -->
 @endif
 </head>
 <body class="antialiased bg-white text-gray-900 flex flex-col min-h-screen" x-data="{ mobileMenuOpen: false, cartOpen: false }">
@@ -424,6 +433,30 @@ src="https://www.facebook.com/tr?id=2259213124835399&ev=PageView&noscript=1"
 
                 if (data.success) {
                     @if(config('app.env') == 'production')
+                        // Meta AddToCart
+                        if (typeof fbq !== 'undefined') {
+                            fbq('track', 'AddToCart', {
+                                content_ids: [String(data.product_id)],
+                                content_type: 'product',
+                                value: Number(data.price) * Number(data.quantity),
+                                currency: 'PKR'
+                            });
+                        }
+
+                        // Google Analytics add_to_cart
+                        if (typeof gtag !== 'undefined') {
+                            gtag('event', 'add_to_cart', {
+                                currency: 'PKR',
+                                value: Number(data.price) * Number(data.quantity),
+                                items: [{
+                                    item_id: String(data.product_id),
+                                    item_name: data.product_name,
+                                    price: Number(data.price),
+                                    quantity: Number(data.quantity)
+                                }]
+                            });
+                        }
+
                         // TikTok AddToCart - Production only
                         if (typeof ttq !== 'undefined') {
                             ttq.track('AddToCart', {
