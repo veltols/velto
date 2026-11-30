@@ -79,7 +79,7 @@
                                 class="w-16 h-16 sm:w-20 sm:h-20 flex-shrink-0 border transition-all duration-150 p-1 bg-white"
                                 :class="activeImage === img.url ? 'border-black ring-1 ring-black' : 'border-gray-200 hover:border-gray-400 opacity-70 hover:opacity-100'"
                             >
-                                <img :src="img.url" class="w-full h-full object-contain">
+                                <img :src="img.url" :alt="product ? product.name : ''" class="w-full h-full object-contain">
                             </button>
                         </template>
                     </div>

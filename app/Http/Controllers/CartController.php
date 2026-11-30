@@ -8,6 +8,7 @@ use App\Models\ProductVariant;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Session;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 
 class CartController extends Controller
 {
@@ -17,6 +18,12 @@ class CartController extends Controller
             Session::put('cart_session_id', Str::uuid()->toString());
         }
         return Session::get('cart_session_id');
+    }
+
+    private function ownsCartItem(Cart $cartItem): bool
+    {
+        return $cartItem->session_id === $this->getSessionId()
+            || (auth()->check() && (int) $cartItem->user_id === (int) auth()->id());
     }
 
     public function index()
@@ -46,7 +53,7 @@ class CartController extends Controller
         $request->validate([
             'product_id' => 'required|exists:products,id',
             'quantity' => 'required|integer|min:1',
-            'variant_id' => 'nullable|exists:product_variants,id',
+            'variant_id' => ['nullable', Rule::exists('product_variants', 'id')->where('product_id', $request->input('product_id'))],
         ]);
 
         $sessionId = $this->getSessionId();
@@ -134,7 +141,7 @@ class CartController extends Controller
         $cartItem = Cart::findOrFail($id);
         
         // Simple permission check
-        if ($cartItem->session_id !== $this->getSessionId() && $cartItem->user_id !== auth()->id()) {
+        if (!$this->ownsCartItem($cartItem)) {
             return response()->json(['success' => false], 403);
         }
 
@@ -179,7 +186,7 @@ class CartController extends Controller
     {
         $cartItem = Cart::findOrFail($id);
         
-        if ($cartItem->session_id !== $this->getSessionId() && $cartItem->user_id !== auth()->id()) {
+        if (!$this->ownsCartItem($cartItem)) {
              abort(403);
         }
 

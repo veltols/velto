@@ -23,9 +23,10 @@ class SitemapHelper
         $xml .= '</url>';
 
         // Categories
-        foreach (Category::all() as $category) {
+        foreach (Category::where('is_active', true)->get() as $category) {
             $xml .= '<url>';
             $xml .= '<loc>' . url('/shop/' . $category->slug) . '</loc>';
+            $xml .= self::lastmod($category);
             $xml .= '</url>';
         }
 
@@ -33,11 +34,17 @@ class SitemapHelper
         foreach (Product::where('is_active', 1)->get() as $product) {
             $xml .= '<url>';
             $xml .= '<loc>' . url('/product/' . $product->slug) . '</loc>';
+            $xml .= self::lastmod($product);
             $xml .= '</url>';
         }
 
         $xml .= '</urlset>';
 
         file_put_contents(public_path('sitemap.xml'), $xml);
+    }
+
+    private static function lastmod($model): string
+    {
+        return $model->updated_at ? '<lastmod>' . $model->updated_at->toAtomString() . '</lastmod>' : '';
     }
 }

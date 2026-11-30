@@ -7,14 +7,14 @@
     @endif
     @if(config('app.env') == 'production')
     <meta name="google-site-verification" content="2gNOJLFRAmeJL8EBqmY7dWvhb0rQFdeHDWVhV0JXgLk" />
-    <meta name="robots" content="index, follow">
+    <meta name="robots" content="{{ request()->is('cart', 'checkout', 'checkout/*', 'account', 'account/*', 'profile', 'dashboard') ? 'noindex, follow' : 'index, follow' }}">
     @endif
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@hasSection('title') @yield('title') | Velto Leather Shoes  @else Velto Leather Shoes: Premium Quality Men's Shoes Brand | Top Shoes Brand | Velto Leather Shoes @endif</title>
     
     <!-- SEO Meta Tags -->
-    <meta name="description" content="@yield('meta_description', 'Best quality men\'s shoes. Velto Leather Shoes Top Shoes Brand in Pakistan. Shop our latest collection of stylish and comfortable footwear designed to elevate your everyday look. Enjoy free shipping and easy returns!')">
+    <meta name="description" content="@yield('meta_description', 'Best quality men\'s shoes. Velto Leather Shoes Top Shoes Brand in Pakistan. Shop our latest collection of stylish and comfortable footwear designed to elevate your everyday look. Cash on delivery across Pakistan.')">
    
     <link rel="canonical" href="@yield('canonical_url', url()->current())">
 
@@ -23,13 +23,13 @@
     <meta property="og:url" content="@yield('canonical_url', url()->current())">
     <meta property="og:title" content="@hasSection('title') @yield('title') | Velto Leather Shoes @else Velto Leather Shoes: Premium Quality Men's Shoes Brand | Top Shoes Brand – Velto Leather Shoes @endif">
     <meta property="og:description" content="@yield('meta_description', 'Best quality men\'s shoes. Velto Leather Shoes Top Shoes Brand in Pakistan. Shop our latest collection of stylish and comfortable footwear.')">
-    <meta property="og:image" content="{{ asset('images/velto_social_share.webp') }}">
+    <meta property="og:image" content="@yield('og_image', url('images/velto_social_share.webp'))">
     <meta property="og:site_name" content="{{ config('app.name', 'Velto Leather Shoes') }}">
     <!-- Twitter / X -->
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="@yield('title', 'Velto Leather Shoes')">
 <meta name="twitter:description" content="@yield('meta_description', 'Premium men’s leather shoes in Pakistan.')">
-<meta name="twitter:image" content="{{ asset('images/velto_social_share.webp') }}"> 
+<meta name="twitter:image" content="@yield('og_image', url('images/velto_social_share.webp'))"> 
     @stack('seo')
 
     <!-- Fonts -->

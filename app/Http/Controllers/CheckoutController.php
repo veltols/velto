@@ -98,6 +98,8 @@ class CheckoutController extends Controller
             $email = $validated['email'];
             $user = User::where('email', $email)->first();
 
+            // An existing account is never logged in from checkout: knowing an email
+            // is not proof of ownership. The order is only linked to that account.
             if (!$user) {
                 // Auto-register new user
                 $password = Str::random(10);
@@ -111,20 +113,23 @@ class CheckoutController extends Controller
                     'postal_code' => $validated['postal_code'] ?? null,
                 ]);
                 // TODO: Send email with password
+
+                // Log in only the account that was just created
+                auth()->login($user);
             }
-            
-            // Log the user in
-            auth()->login($user);
         }
 
         $userId = $user->id;
         $sessionId = $this->getSessionId();
 
+        // A guest only owns the cart of this session
+        $authId = auth()->id();
         $cartItems = Cart::with(['product', 'variant'])
-            ->where(function ($query) use ($sessionId, $userId) {
+            ->where(function ($query) use ($sessionId, $authId) {
                 $query->where('session_id', $sessionId);
-                // Since we just logged them in or found them, we should check their ID too
-                 $query->orWhere('user_id', $userId);
+                if ($authId) {
+                    $query->orWhere('user_id', $authId);
+                }
             })
             ->get();
 
@@ -182,7 +187,7 @@ class CheckoutController extends Controller
             }
 
             // Clear Cart
-            Cart::where('session_id', $sessionId)->orWhere('user_id', $userId)->delete();
+            Cart::whereIn('id', $cartItems->pluck('id'))->delete();
 
             DB::commit();
 
@@ -209,19 +214,24 @@ class CheckoutController extends Controller
                 \Illuminate\Support\Facades\Log::error('Order email sending failed: ' . $e->getMessage());
             }
 
+            // Lets a guest see the success page of the order placed in this session
+            Session::push('placed_order_ids', $order->id);
+
             // Redirect to success page with order details
              return redirect()->route('checkout.success', $order->id);
 
         } catch (\Exception $e) {
             DB::rollBack();
-            return back()->with('error', 'Failed to place order: ' . $e->getMessage());
+            \Illuminate\Support\Facades\Log::error('Order placement failed: ' . $e->getMessage());
+            return back()->withInput()->with('error', 'Failed to place order. Please try again.');
         }
     }
 
     public function success(Order $order)
     {
-        // Ensure the authenticated user owns this order
-        if ($order->user_id !== auth()->id()) {
+        // Ensure the order belongs to this user or was placed in this session
+        $isOwner = auth()->check() && $order->user_id === auth()->id();
+        if (!$isOwner && !in_array($order->id, Session::get('placed_order_ids', []))) {
             abort(403);
         }
 

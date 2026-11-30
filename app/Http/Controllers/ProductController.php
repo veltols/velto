@@ -59,7 +59,7 @@ class ProductController extends Controller
             'title'             => $validated['title'],
             'description'       => $validated['description'],
             'status'            => 'pending', // Pending admin approval before publishing
-            'verified_purchase' => true,
+            'verified_purchase' => false,
             'is_featured'       => false,
         ]);
 

@@ -1,7 +1,10 @@
 <x-app-layout>
-    @section('title', isset($category) ? $category->name . ' - Shop' : 'Shop All Products')
-    @section('meta_description', isset($category) ? 'Shop our exclusive collection of ' . $category->name . ' at Velto.' : 'Explore the full collection of Velto handcrafted leather shoes.')
-    @section('og_image', asset('images/banner-shoes-wide.png'))
+    @section('title', isset($category) ? $category->name . ' in Pakistan' : "Shop Men's Leather Shoes")
+    @section('meta_description', isset($category)
+        ? Str::limit($category->description ?: 'Shop ' . $category->name . ' by Velto. Cash on delivery across Pakistan.', 155)
+        : "Shop Velto men's leather loafers, suede loafers, formal shoes and slippers. Cash on delivery across Pakistan.")
+    @section('canonical_url', url()->current() . ($products->currentPage() > 1 ? '?page=' . $products->currentPage() : ''))
+    @section('og_image', url('images/banner-shoes-wide.png'))
     <style>
         .desktop-filter-force { display: none; }
         .mobile-filter-force { display: block; }

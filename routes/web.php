@@ -44,23 +44,26 @@ Route::get('/checkout', [CheckoutController::class, 'index'])->name('checkout.in
 Route::post('/checkout', [CheckoutController::class, 'store'])->name('checkout.store');
 Route::post('/checkout/shipping-rate', [CheckoutController::class, 'getShippingRate'])->name('checkout.shipping-rate');
 Route::get('/checkout/success/{order}', [CheckoutController::class, 'success'])->name('checkout.success');
-Route::get('/preview/order-email/{id?}', function ($id = null) {
-    $order = $id ? \App\Models\Order::with(['items.product.primaryImage', 'items.product.images'])->find($id) 
-                 : \App\Models\Order::with(['items.product.primaryImage', 'items.product.images'])->latest()->first();
-    if (!$order) {
-        return 'No orders found in database to preview email with.';
-    }
-    return new \App\Mail\OrderConfirmationMail($order);
-})->name('email.preview');
+// Email previews show real customer data, so admins only
+Route::middleware(['auth', 'admin'])->group(function () {
+    Route::get('/preview/order-email/{id?}', function ($id = null) {
+        $order = $id ? \App\Models\Order::with(['items.product.primaryImage', 'items.product.images'])->find($id) 
+                     : \App\Models\Order::with(['items.product.primaryImage', 'items.product.images'])->latest()->first();
+        if (!$order) {
+            return 'No orders found in database to preview email with.';
+        }
+        return new \App\Mail\OrderConfirmationMail($order);
+    })->name('email.preview');
 
-Route::get('/preview/admin-order-email/{id?}', function ($id = null) {
-    $order = $id ? \App\Models\Order::with(['items.product.primaryImage', 'items.product.images'])->find($id) 
-                 : \App\Models\Order::with(['items.product.primaryImage', 'items.product.images'])->latest()->first();
-    if (!$order) {
-        return 'No orders found in database to preview email with.';
-    }
-    return new \App\Mail\AdminNewOrderMail($order);
-})->name('email.admin.preview');
+    Route::get('/preview/admin-order-email/{id?}', function ($id = null) {
+        $order = $id ? \App\Models\Order::with(['items.product.primaryImage', 'items.product.images'])->find($id) 
+                     : \App\Models\Order::with(['items.product.primaryImage', 'items.product.images'])->latest()->first();
+        if (!$order) {
+            return 'No orders found in database to preview email with.';
+        }
+        return new \App\Mail\AdminNewOrderMail($order);
+    })->name('email.admin.preview');
+});
 
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::middleware(['admin'])->prefix('admin')->name('admin.')->group(function () {

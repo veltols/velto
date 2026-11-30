@@ -7,36 +7,39 @@
             'notes' => 'Delivery within 3-5 business days'
         ];
     @endphp
-    @section('title', $product->name . ' | Velto Leather Shoes')
-    @section('meta_description', $product->name .' Buy premium quality men shoes from Velto Leather Shoes. Cash on delivery available across Pakistan.')
+    @section('title', $product->name)
+    @section('meta_description', Str::limit(trim(preg_replace('/\s+/', ' ', str_replace('**', '', strip_tags($product->description ?: $product->name)))), 110) . ' Cash on delivery across Pakistan.')
     @section('og_type', 'product')
-    @section('og_image', $product->primaryImage ? asset('storage/' . $product->primaryImage->image_path) : ($product->images->isNotEmpty() ? asset('storage/' . $product->images->first()->image_path) : asset('images/headerlogo.png')))
+    @section('og_image', $product->primaryImage ? url('storage/' . $product->primaryImage->image_path) : ($product->images->isNotEmpty() ? url('storage/' . $product->images->first()->image_path) : url('images/headerlogo.png')))
     
     @push('seo')
         <meta property="product:price:amount" content="{{ $product->sale_price ?? $product->base_price }}">
         <meta property="product:price:currency" content="PKR">
-        <script type="application/ld+json">
-            {
-                "@context": "https://schema.org/",
-                "@type": "Product",
-                "name": "{{ $product->name }}",
-                "image": [
-                    "{{ $product->primaryImage ? asset('storage/'.$product->primaryImage->image_path) : '' }}"
+        @php
+            $schemaImages = $product->images->sortByDesc('is_primary')->map(fn ($img) => url('storage/' . $img->image_path))->values()->all();
+            $productSchema = array_filter([
+                '@context' => 'https://schema.org/',
+                '@type' => 'Product',
+                'name' => $product->name,
+                'image' => $schemaImages,
+                'description' => Str::limit(trim(strip_tags($product->description ?: $product->name)), 500),
+                'sku' => $product->sku ?: 'PRD-' . $product->id,
+                'category' => $product->category?->name,
+                'brand' => ['@type' => 'Brand', 'name' => 'Velto Leather Shoes'],
+                'offers' => [
+                    '@type' => 'Offer',
+                    'url' => url()->current(),
+                    'priceCurrency' => 'PKR',
+                    'price' => (string) ($product->sale_price ?? $product->base_price),
+                    'itemCondition' => 'https://schema.org/NewCondition',
+                    // Sizes with no stock are sold as made to order
+                    'availability' => $product->variants->isEmpty() || $product->variants->contains(fn ($v) => $v->stock_quantity > 0)
+                        ? 'https://schema.org/InStock'
+                        : 'https://schema.org/BackOrder',
                 ],
-                "description": "{{ Str::limit(strip_tags($product->description), 200) }}",
-                "brand": {
-                    "@type": "Brand",
-                    "name": "Velto Leather Shoes"
-                },
-                "offers": {
-                    "@type": "Offer",
-                    "url": "{{ url()->current() }}",
-                    "priceCurrency": "PKR",
-                    "price": "{{ $product->sale_price ?? $product->base_price }}",
-                    "availability": "https://schema.org/InStock"
-                }
-            }
-        </script>
+            ]);
+        @endphp
+        <script type="application/ld+json">{!! json_encode($productSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) !!}</script>
         <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -184,7 +187,7 @@
                         <div class="swiper-wrapper">
                             <template x-for="(image, idx) in currentImages" :key="'thumb-' + (image.id || image.url)">
                                 <div class="swiper-slide !w-20 !h-20 sm:!w-24 sm:!h-24 aspect-square bg-white border-2 border-gray-200 transition-all duration-200 cursor-pointer overflow-hidden rounded-md opacity-60 hover:opacity-100 [&.swiper-slide-thumb-active]:border-black [&.swiper-slide-thumb-active]:opacity-100 p-1 flex items-center justify-center flex-shrink-0 select-none">
-                                    <img :src="image.url" class="w-full h-full object-contain object-center" onerror="this.onerror=null;this.src='https://placehold.co/100x100?text=Error';">
+                                    <img :src="image.url" :alt="{{ Illuminate\Support\Js::from($product->name) }} + ' photo ' + (idx + 1)" class="w-full h-full object-contain object-center" onerror="this.onerror=null;this.src='https://placehold.co/100x100?text=Error';">
                                 </div>
                             </template>
                         </div>
@@ -267,7 +270,7 @@
 
                     @if($product->description)
                         <div class="prose prose-sm text-gray-600 mb-6 leading-relaxed">
-                            <p>{{ $product->description }}</p>
+                            <p>{{ str_replace('**', '', $product->description) }}</p>
                         </div>
                     @endif
 
