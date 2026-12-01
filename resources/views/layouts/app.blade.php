@@ -79,6 +79,14 @@
         .header-marquee-container:hover .header-marquee-track {
             animation-play-state: paused;
         }
+
+        /* Phones: smaller WhatsApp button and room for the product button labels */
+        @media (max-width: 639px) {
+            #global-whatsapp-btn { right: 12px; bottom: 16px; padding: 10px; }
+            #global-whatsapp-btn svg { width: 26px; height: 26px; }
+            #main-action-buttons > * { padding-left: 4px; padding-right: 4px; }
+            #main-action-buttons > * svg { display: none; }
+        }
     </style>
     @if(config('app.env') == 'production')
 <!-- TikTok Pixel Code Start -->

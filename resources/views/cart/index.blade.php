@@ -6,7 +6,7 @@
             <!-- Header -->
             <div class="flex items-center justify-between mb-8">
                 <h1 class="text-3xl font-serif font-bold text-gray-900 tracking-tight">Shopping Bag</h1>
-                <span x-show="items.length > 0" class="text-gray-500 text-sm" x-text="items.length + ' items'"></span>
+                <span x-show="items.length > 0" class="text-gray-500 text-sm" x-text="items.length + (items.length === 1 ? ' item' : ' items')"></span>
             </div>
 
             <!-- Cart Content -->

@@ -38,8 +38,8 @@
 
     $imageCount = $cardImages->count();
 
-    // Truncate product title to 4 words
-    $displayTitle = \Illuminate\Support\Str::words($product->name, 4, '...');
+    // Truncate product title to 7 words
+    $displayTitle = \Illuminate\Support\Str::words($product->name, 7, '...');
 
     // Check stock status
     $isInStock = true;
@@ -209,8 +209,8 @@
     {{-- Product Meta Details --}}
     <div class="flex flex-col flex-grow items-center text-center">
         
-        {{-- Product Title (Uppercase, 4-word limit + '...') --}}
-        <h3 class="text-xs sm:text-sm font-sans font-normal uppercase tracking-[0.18em] text-[#333333] group-hover:text-black transition-colors mb-1.5 leading-tight text-center">
+        {{-- Product Title (Uppercase, up to two lines) --}}
+        <h3 class="text-xs sm:text-sm font-sans font-normal uppercase tracking-wide line-clamp-2 text-[#333333] group-hover:text-black transition-colors mb-1.5 leading-tight text-center">
             <a href="{{ route('product.show', $product->slug) }}" title="{{ $product->name }}">
                 {{ $displayTitle }}
             </a>

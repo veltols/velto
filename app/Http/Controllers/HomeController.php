@@ -25,7 +25,7 @@ class HomeController extends Controller
             ->take(8)
             ->get();
 
-        $categories = Category::with(['products.primaryImage'])->withCount('products')->where('is_active', true)->orderBy('display_order')->get();
+        $categories = Category::with(['products.primaryImage'])->withCount(['products' => fn ($query) => $query->where('is_active', true)])->where('is_active', true)->orderBy('display_order')->get();
 
         // Hero slider banners (multiple, ordered)
         $sliderBanners = Banner::where('is_active', true)->where('is_slider', true)->orderBy('sort_order')->get();

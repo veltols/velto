@@ -112,6 +112,8 @@ class ShopController extends Controller
             ->where('size', '!=', '')
             ->distinct()
             ->pluck('size')
+            // Same rule as the product page: only sizes above 39 are offered
+            ->reject(fn ($size) => is_numeric($size) && (int) $size <= 39)
             ->sort()
             ->values();
             
