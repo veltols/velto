@@ -258,7 +258,7 @@
 
     <!-- Page Heading -->
     <section class="bg-white border-b border-gray-100">
-        <div class="max-w-3xl mx-auto px-4 sm:px-6 py-8 sm:py-10 text-center">
+        <div class="max-w-3xl mx-auto px-4 sm:px-6 py-8 text-center">
             <h1 class="text-2xl sm:text-3xl font-serif font-bold text-gray-900">Men's Leather Shoes in Pakistan</h1>
             <p class="mt-3 text-sm sm:text-base text-gray-600 leading-relaxed">
                 Leather loafers, suede loafers, formal shoes and slippers by Velto, with cash on delivery across Pakistan.
