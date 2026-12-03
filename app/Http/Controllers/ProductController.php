@@ -15,7 +15,18 @@ class ProductController extends Controller
             ->with(['category', 'images', 'approvedReviews', 'variants' => function ($query) {
                 $query->where('is_available', true);
             }])
-            ->firstOrFail();
+            ->first();
+
+        if (!$product) {
+            // A removed or hidden product keeps its old links: send visitors to its category
+            $old = Product::withTrashed()->with('category')->where('slug', $slug)->first();
+            if ($old) {
+                return $old->category && $old->category->is_active
+                    ? redirect()->route('shop.category', $old->category->slug, 301)
+                    : redirect()->route('shop.index', [], 301);
+            }
+            abort(404);
+        }
 
         $relatedProducts = Product::where('category_id', $product->category_id)
             ->where('id', '!=', $product->id)

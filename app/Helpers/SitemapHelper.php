@@ -22,6 +22,11 @@ class SitemapHelper
         $xml .= '<loc>' . url('/shop') . '</loc>';
         $xml .= '</url>';
 
+        // Information pages
+        foreach (['pages.about', 'pages.contact', 'pages.shipping', 'pages.returns', 'pages.privacy', 'pages.terms'] as $page) {
+            $xml .= '<url><loc>' . route($page) . '</loc></url>';
+        }
+
         // Categories
         foreach (Category::where('is_active', true)->get() as $category) {
             $xml .= '<url>';

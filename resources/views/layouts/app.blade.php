@@ -376,7 +376,16 @@ src="https://www.facebook.com/tr?id=2259213124835399&ev=PageView&noscript=1"
                  </div>
              </div>
 
-             <div class="pt-8 flex flex-col md:flex-row justify-center items-center text-xs text-gray-500 font-medium uppercase tracking-wider">
+             <nav aria-label="Information" class="pt-8 flex flex-wrap justify-center gap-x-6 gap-y-2 text-xs text-gray-400 font-medium uppercase tracking-wider">
+                 <a href="{{ route('pages.about') }}" class="hover:text-white transition">About Us</a>
+                 <a href="{{ route('pages.contact') }}" class="hover:text-white transition">Contact Us</a>
+                 <a href="{{ route('pages.shipping') }}" class="hover:text-white transition">Shipping Policy</a>
+                 <a href="{{ route('pages.returns') }}" class="hover:text-white transition">Exchange Policy</a>
+                 <a href="{{ route('pages.privacy') }}" class="hover:text-white transition">Privacy Policy</a>
+                 <a href="{{ route('pages.terms') }}" class="hover:text-white transition">Terms &amp; Conditions</a>
+             </nav>
+
+             <div class="pt-6 flex flex-col md:flex-row justify-center items-center text-xs text-gray-500 font-medium uppercase tracking-wider">
                  <p>&copy; {{ date('Y') }} Velto Leather Shoes. All rights reserved.</p>
              </div>
         </div>

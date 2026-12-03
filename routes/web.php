@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\PageController;
 use App\Http\Controllers\ShopController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\CartController;
@@ -28,6 +29,13 @@ use App\Http\Controllers\Admin\ShippingRateController;
 */
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
+
+Route::get('/about-us', [PageController::class, 'about'])->name('pages.about');
+Route::get('/contact-us', [PageController::class, 'contact'])->name('pages.contact');
+Route::get('/shipping-policy', [PageController::class, 'shipping'])->name('pages.shipping');
+Route::get('/return-policy', [PageController::class, 'returns'])->name('pages.returns');
+Route::get('/privacy-policy', [PageController::class, 'privacy'])->name('pages.privacy');
+Route::get('/terms-and-conditions', [PageController::class, 'terms'])->name('pages.terms');
 
 Route::get('/shop', [ShopController::class, 'index'])->name('shop.index');
 Route::get('/shop/{category}', [ShopController::class, 'category'])->name('shop.category');
