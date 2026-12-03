@@ -84,13 +84,13 @@
     {
       "@type": "ListItem",
       "position": 3,
-      "name": "{{ $product->category->name }}",
+      "name": {!! json_encode($product->category->name, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) !!},
       "item": "{{ route('shop.category', $product->category->slug) }}"
     },
     {
       "@type": "ListItem",
       "position": 4,
-      "name": "{{ $product->name }}",
+      "name": {!! json_encode($product->name, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) !!},
       "item": "{{ url()->current() }}"
     }
     @else
@@ -98,7 +98,7 @@
     {
       "@type": "ListItem",
       "position": 3,
-      "name": "{{ $product->name }}",
+      "name": {!! json_encode($product->name, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) !!},
       "item": "{{ url()->current() }}"
     }
     @endif
@@ -188,7 +188,7 @@
                                 <div class="swiper-slide w-full h-full flex items-center justify-center p-4">
                                     <img :src="image.url" 
                                          class="w-full h-full object-contain object-center block" 
-                                         :alt="image.alt || '{{ $product->name }}'" 
+                                         :alt="image.alt || {{ Illuminate\Support\Js::from($product->name) }}" 
                                          onerror="this.onerror=null;this.src='https://placehold.co/400x500?text=Image+Not+Found';">
                                 </div>
                             </template>

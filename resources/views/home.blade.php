@@ -1,6 +1,6 @@
 <x-app-layout>
-    @section('title', "Men's Leather Shoes in Pakistan | Premium Loafers & Formal Shoes")
-    @section('meta_description', "Shop premium men's leather shoes in Pakistan from Velto. Explore leather loafers, suede loafers and formal shoes crafted for comfort, style and everyday elegance. Cash on delivery available.")
+    @section('title', "Men's Leather Shoes in Pakistan | Handmade in Lahore")
+    @section('meta_description', "Shop handmade men's leather shoes from Lahore, Pakistan. Loafers, formal shoes, Chelsea boots and winter leather shoes by Velto. Cash on delivery across Pakistan.")
     <!-- Swiper CSS -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" />
 
@@ -261,7 +261,7 @@
         <div class="max-w-3xl mx-auto px-4 sm:px-6 py-8 text-center">
             <h1 class="text-2xl sm:text-3xl font-serif font-bold text-gray-900">Men's Leather Shoes in Pakistan</h1>
             <p class="mt-3 text-sm sm:text-base text-gray-600 leading-relaxed">
-                Leather loafers, suede loafers, formal shoes and slippers by Velto, with cash on delivery across Pakistan.
+                Velto makes handmade leather shoes in Lahore for men across Pakistan: loafers, suede loafers, formal shoes, Chelsea boots for winter, slippers and Khari chappal. Cash on delivery across Pakistan.
             </p>
         </div>
     </section>

@@ -15,9 +15,12 @@
 ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) !!}</script>
 @endpush
 
-<x-policy-page heading="About Velto" intro="Velto Leather Shoes makes handmade men's leather shoes in Lahore, Pakistan.">
+<x-policy-page heading="About Velto" intro="Velto Leather Shoes makes handmade leather shoes for men in Lahore and delivers them across Pakistan.">
     <h2>Handmade, in small batches</h2>
     <p>Every pair of Velto shoes is handmade in small batches. We make loafers, suede loafers, formal shoes and slippers for men who want comfortable shoes with a clean, classic look.</p>
+
+    <h2>Handmade leather shoes in Lahore</h2>
+    <p>Our handmade leather shoes are made in Lahore and sent to customers in every city of Pakistan. Because each pair is handmade, we can make some sizes to order and keep the finish clean and neat.</p>
 
     <h2>What we make</h2>
     <ul>
@@ -25,8 +28,13 @@
         <li><a href="{{ route('shop.category', 'mens-suede-loafers') }}">Men's suede loafers</a></li>
         <li><a href="{{ route('shop.category', 'mens-formal-shoes') }}">Men's formal shoes</a></li>
         <li><a href="{{ route('shop.category', 'mens-slippers') }}">Men's slippers</a></li>
+        <li><a href="{{ route('shop.category', 'mens-chelsea-boots') }}">Men's Chelsea boots</a></li>
+        <li><a href="{{ route('shop.category', 'mens-khari-chappal') }}">Men's Khari chappal</a></li>
     </ul>
     <p>Because our shoes are handmade, small differences in colour, grain and texture are normal and show that each pair is made by hand. Some sizes are made to order, so they need a few extra working days before dispatch. We tell you this when you order.</p>
+
+    <h2>Winter leather shoes</h2>
+    <p>For winter, our <a href="{{ route('shop.category', 'mens-chelsea-boots') }}">Chelsea boots</a> and closed leather loafers and formal shoes cover the ankle or the whole foot and look smart with trousers, coats and suits. Pick a size that leaves room for socks.</p>
 
     <h2>How to order</h2>
     <p>Choose your shoes and size on our website and place your order with cash on delivery. We confirm your order by phone or WhatsApp before we dispatch it. You can open the parcel and check your shoes before you pay the courier. Read more in our <a href="{{ route('pages.shipping') }}">shipping policy</a> and <a href="{{ route('pages.returns') }}">exchange policy</a>.</p>
