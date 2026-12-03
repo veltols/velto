@@ -782,7 +782,6 @@
                         pagination: {
                             el: '.category-swiper-pagination',
                             clickable: true,
-                            dynamicBullets: true,
                         },
                         breakpoints: {
                             480: {
