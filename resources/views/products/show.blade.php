@@ -232,7 +232,7 @@
                             <a href="#customer-reviews" class="inline-flex items-center gap-1.5 group">
                                 <div class="flex items-center gap-0.5">
                                     @for($i = 1; $i <= 5; $i++)
-                                        @if($i <= round($averageRating))
+                                        @if($reviewsCount > 0 && $i <= round($averageRating))
                                             <svg class="w-4 h-4 text-black fill-current" viewBox="0 0 24 24">
                                                 <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
                                             </svg>
@@ -244,7 +244,7 @@
                                     @endfor
                                 </div>
                                 <span class="text-xs font-semibold text-gray-800 group-hover:text-black transition ml-1">
-                                    {{ $averageRating }} ({{ $reviewsCount }} {{ Str::plural('review', $reviewsCount) }})
+                                    {{ $reviewsCount > 0 ? $averageRating . ' (' . $reviewsCount . ' ' . Str::plural('review', $reviewsCount) . ')' : 'No reviews yet' }}
                                 </span>
                             </a>
                             <span class="text-xs text-gray-300">·</span>
@@ -674,14 +674,14 @@
                             <h3 class="text-xs font-bold uppercase tracking-[0.2em] text-gray-500 mb-4">Overall Score</h3>
                             
                             <div class="flex items-baseline gap-3 mb-2">
-                                <span class="text-5xl font-serif font-bold text-gray-950">{{ number_format($averageRating, 1) }}</span>
+                                <span class="text-5xl font-serif font-bold text-gray-950">{{ $reviewsCount > 0 ? number_format($averageRating, 1) : '-' }}</span>
                                 <span class="text-sm font-medium text-gray-500">out of 5.0</span>
                             </div>
 
                             <!-- Stars -->
                             <div class="flex items-center gap-0.5 mb-2">
                                 @for($i = 1; $i <= 5; $i++)
-                                    @if($i <= round($averageRating))
+                                    @if($reviewsCount > 0 && $i <= round($averageRating))
                                         <svg class="w-5 h-5 text-black fill-current" viewBox="0 0 24 24">
                                             <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
                                         </svg>
@@ -693,7 +693,7 @@
                                 @endfor
                             </div>
 
-                            <p class="text-xs text-gray-600 mb-5">Based on {{ $reviewsCount }} {{ Str::plural('verified review', $reviewsCount) }}</p>
+                            <p class="text-xs text-gray-600 mb-5">{{ $reviewsCount > 0 ? 'Based on ' . $reviewsCount . ' ' . Str::plural('verified review', $reviewsCount) : 'No reviews yet' }}</p>
 
                             <!-- Breakdown bars (Click to filter) -->
                             <div class="space-y-1.5 pt-4 border-t border-gray-200 text-xs">
