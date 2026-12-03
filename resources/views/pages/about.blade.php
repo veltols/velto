@@ -9,7 +9,7 @@
     'logo' => url('images/headerlogo.png'),
     'email' => 'veltoleathershoes@gmail.com',
     'telephone' => '+92 306 9101633',
-    'address' => ['@type' => 'PostalAddress', 'streetAddress' => 'Abid Market, Qainchi, Main Ferozpur Road', 'addressLocality' => 'Lahore', 'addressCountry' => 'PK'],
+    'address' => ['@type' => 'PostalAddress', 'streetAddress' => 'Shop# 117, Abid Market, Qainchi, Ferozepur Road', 'addressLocality' => 'Lahore', 'postalCode' => '54600', 'addressCountry' => 'PK'],
     'hasMap' => 'https://share.google/7vv14qTnUz1clWd80',
     'sameAs' => ['https://www.facebook.com/p/Velto-LS-61567129000247/', 'https://www.instagram.com/velto_ls/', 'https://www.tiktok.com/@velto.ls'],
 ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) !!}</script>
@@ -40,6 +40,6 @@
     <p>Choose your shoes and size on our website and place your order with cash on delivery. We confirm your order by phone or WhatsApp before we dispatch it. You can open the parcel and check your shoes before you pay the courier. Read more in our <a href="{{ route('pages.shipping') }}">shipping policy</a> and <a href="{{ route('pages.returns') }}">exchange policy</a>.</p>
 
     <h2>Visit or contact us</h2>
-    <p>Abid Market, Qainchi, Main Ferozpur Road, Lahore. <a href="https://share.google/7vv14qTnUz1clWd80" target="_blank" rel="noopener">View on Google Maps</a><br>WhatsApp and phone: <a href="https://wa.me/923069101633">0306 9101633</a><br>Email: <a href="mailto:veltoleathershoes@gmail.com">veltoleathershoes@gmail.com</a></p>
+    <p>Shop# 117, Abid Market, Qainchi, Ferozepur Road, Lahore 54600. <a href="https://share.google/7vv14qTnUz1clWd80" target="_blank" rel="noopener">View on Google Maps</a><br>WhatsApp and phone: <a href="https://wa.me/923069101633">0306 9101633</a><br>Email: <a href="mailto:veltoleathershoes@gmail.com">veltoleathershoes@gmail.com</a></p>
     <p>See our <a href="{{ route('pages.contact') }}">contact page</a> for more details.</p>
 </x-policy-page>

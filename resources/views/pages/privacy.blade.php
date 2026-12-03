@@ -5,7 +5,7 @@
     <p><strong>Last updated:</strong> December 2026</p>
 
     <h2>Who we are</h2>
-    <p>Velto Leather Shoes, Abid Market, Qainchi, Main Ferozpur Road, Lahore, Pakistan. Email: <a href="mailto:veltoleathershoes@gmail.com">veltoleathershoes@gmail.com</a>.</p>
+    <p>Velto Leather Shoes, Shop# 117, Abid Market, Qainchi, Ferozepur Road, Lahore 54600, Pakistan. Email: <a href="mailto:veltoleathershoes@gmail.com">veltoleathershoes@gmail.com</a>.</p>
 
     <h2>Information we collect</h2>
     <ul>

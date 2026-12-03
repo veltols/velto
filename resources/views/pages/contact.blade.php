@@ -5,7 +5,7 @@
     <table>
         <tr><th>WhatsApp and phone</th><td><a href="https://wa.me/923069101633">0306 9101633</a></td></tr>
         <tr><th>Email</th><td><a href="mailto:veltoleathershoes@gmail.com">veltoleathershoes@gmail.com</a></td></tr>
-        <tr><th>Address</th><td>Abid Market, Qainchi, Main Ferozpur Road, Lahore, Pakistan<br><a href="https://share.google/7vv14qTnUz1clWd80" target="_blank" rel="noopener">View our location on Google Maps</a></td></tr>
+        <tr><th>Address</th><td>Shop# 117, Abid Market, Qainchi, Ferozepur Road, Lahore 54600, Pakistan<br><a href="https://share.google/7vv14qTnUz1clWd80" target="_blank" rel="noopener">View our location on Google Maps</a></td></tr>
         <tr><th>Instagram</th><td><a href="https://www.instagram.com/velto_ls/" target="_blank" rel="noopener">@velto_ls</a></td></tr>
         <tr><th>TikTok</th><td><a href="https://www.tiktok.com/@velto.ls" target="_blank" rel="noopener">@velto.ls</a></td></tr>
         <tr><th>Facebook</th><td><a href="https://www.facebook.com/p/Velto-LS-61567129000247/" target="_blank" rel="noopener">Velto LS</a></td></tr>

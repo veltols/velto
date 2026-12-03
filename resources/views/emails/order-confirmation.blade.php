@@ -338,7 +338,7 @@
                 Velto Leather Shoes
             </p>
             <p style="margin: 0 0 10px 0;">
-                Abid Market Qainchi Main Ferozpur Road, Lahore<br>
+                Shop# 117, Abid Market, Qainchi, Ferozepur Road, Lahore 54600<br>
                 Call: 0306 9101633 | Email: veltoleathershoes@gmail.com
             </p>
             <p style="margin: 15px 0 0 0; font-size: 11px; color: #71717a;">
