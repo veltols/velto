@@ -25,11 +25,11 @@
 
                         {{-- Dark Scrim on Image for High Legibility --}}
                         @if($slide->title || $slide->text || $slide->button_text)
-                            <div class="hero-slide-scrim" style="position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,0.3) 0%, rgba(0,0,0,0.48) 50%, rgba(0,0,0,0.75) 100%); pointer-events: none; z-index: 2;"></div>
+                            <div class="hero-slide-scrim" style="position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,0.08) 0%, rgba(0,0,0,0.14) 50%, rgba(0,0,0,0.20) 100%); pointer-events: none; z-index: 2;"></div>
 
                             {{-- Slide Content Overlay --}}
                             <div class="absolute inset-0 z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col items-center justify-center text-center pb-6 sm:pb-4">
-                                <div class="max-w-3xl text-white flex flex-col items-center justify-center swiper-slide-content py-2 px-4 sm:py-6 sm:px-8" style="background: radial-gradient(ellipse at center, rgba(0,0,0,0.5) 0%, rgba(0,0,0,0) 85%); border-radius: 16px;">
+                                <div class="max-w-3xl text-white flex flex-col items-center justify-center swiper-slide-content py-2 px-4 sm:py-6 sm:px-8" style="background: radial-gradient(ellipse at center, rgba(0,0,0,0.30) 0%, rgba(0,0,0,0) 80%); border-radius: 16px;">
                                     {{-- Main Title --}}
                                     @if($slide->title)
                                         <h2 class="text-xl sm:text-3xl md:text-5xl lg:text-6xl font-serif font-normal tracking-wide text-white mb-1.5 sm:mb-3 leading-tight hero-text-shadow">
