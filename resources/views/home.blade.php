@@ -22,6 +22,7 @@
                         @if($slide->image_path)
                             <img src="{{ Storage::url($slide->image_path) }}"
                                  srcset="{{ \App\Helpers\ImageHelper::thumb($slide->image_path, 960) }} 960w, {{ Storage::url($slide->image_path) }} 1945w" sizes="100vw" width="1920" height="800"
+                                 onerror="this.onerror=null;this.removeAttribute('srcset');this.src='{{ Storage::url($slide->image_path) }}';"
                                  alt="{{ $slide->title ?: 'Velto Banner' }}"
                                  class="absolute inset-0 w-full h-full object-cover object-center hero-slide-img"
                                  loading="{{ $index === 0 ? 'eager' : 'lazy' }}"
@@ -335,7 +336,7 @@
                                              alt="{{ $category->name }} for Men - Velto" 
                                              width="640" height="800" loading="lazy" decoding="async"
                                              class="w-full h-full object-cover object-center transition duration-700 ease-out group-hover:scale-105"
-                                             onerror="this.onerror=null;this.src='{{ asset('images/hero-shoes.png') }}';">
+                                             onerror="this.onerror=function(){this.onerror=null;this.src='{{ asset('images/hero-shoes.png') }}';};this.src='{{ \App\Helpers\ImageHelper::full($category->image ?: optional(optional($category->products->first())->primaryImage)->image_path) }}';">
                                         <div class="absolute inset-0 bg-black/10 group-hover:bg-black/25 transition duration-300"></div>
                                         
                                         {{-- Item Count Badge matching Product Badges --}}

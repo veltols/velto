@@ -9,6 +9,16 @@ class ImageHelper
     /** Widths that thumbnails may be made in. */
     public const WIDTHS = [320, 480, 640, 960];
 
+    /** Address of the original, full size image. */
+    public static function full(?string $path): string
+    {
+        if (!$path) {
+            return asset('images/hero-shoes.png');
+        }
+
+        return Str::startsWith($path, ['http://', 'https://']) ? $path : asset('storage/' . ltrim($path, '/'));
+    }
+
     /**
      * Address of a smaller copy of a stored image (made once, on the first request).
      * Full URLs and paths outside products, categories and banners are returned unchanged.

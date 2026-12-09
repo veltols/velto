@@ -105,7 +105,7 @@
                                 <span class="hr-card" style="display:block;">
                                     <span class="hr-photo" style="display:block;">
                                         <img src="{{ $imageUrl($product) }}" alt="{{ $product->name }}" width="480" height="480" loading="lazy" decoding="async"
-                                             onerror="this.onerror=null;this.src='{{ asset('images/hero-shoes.png') }}';">
+                                             onerror="this.onerror=function(){this.onerror=null;this.src='{{ asset('images/hero-shoes.png') }}';};this.src='{{ \App\Helpers\ImageHelper::full(optional($product->primaryImage ?: $product->images->first())->image_path) }}';">
                                     </span>
                                     <span class="hr-name" style="display:block;">{{ $product->name }}</span>
                                     <span class="hr-price" style="display:block;">

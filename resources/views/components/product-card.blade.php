@@ -15,6 +15,7 @@
             if (!empty($img->image_path)) {
                 $cardImages->push([
                     'url' => \App\Helpers\ImageHelper::thumb($img->image_path, 480),
+                    'full' => \App\Helpers\ImageHelper::full($img->image_path),
                     'alt' => $product->name,
                 ]);
             }
@@ -22,6 +23,7 @@
     } elseif ($product->primaryImage && !empty($product->primaryImage->image_path)) {
         $cardImages->push([
             'url' => \App\Helpers\ImageHelper::thumb($product->primaryImage->image_path, 480),
+            'full' => \App\Helpers\ImageHelper::full($product->primaryImage->image_path),
             'alt' => $product->name,
         ]);
     }
@@ -122,7 +124,7 @@
                                 alt="{{ $img['alt'] }} - View {{ $idx + 1 }}"
                                 class="w-full h-full object-contain object-center pointer-events-none"
                                 width="480" height="480" loading="lazy" decoding="async"
-                                onerror="this.onerror=null;this.src='{{ asset('images/hero-shoes.png') }}';"
+                                onerror="this.onerror=function(){this.onerror=null;this.src='{{ asset('images/hero-shoes.png') }}';};this.src='{{ $img['full'] ?? asset('images/hero-shoes.png') }}';"
                             >
                         </div>
                     @endforeach
@@ -134,7 +136,7 @@
                     alt="{{ $cardImages[0]['alt'] }}"
                     width="480" height="480" loading="lazy" decoding="async"
                     class="w-full h-full object-contain object-center transition-transform duration-500 group-hover:scale-105"
-                    onerror="this.onerror=null;this.src='{{ asset('images/hero-shoes.png') }}';"
+                    onerror="this.onerror=function(){this.onerror=null;this.src='{{ asset('images/hero-shoes.png') }}';};this.src='{{ $cardImages[0]['full'] ?? asset('images/hero-shoes.png') }}';"
                 >
             @endif
         </a>

@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Helpers\ImageHelper;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Storage;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 /**
@@ -19,7 +20,8 @@ class ThumbnailController extends Controller
 
         abort_unless(in_array($width, ImageHelper::WIDTHS, true) && preg_match('#^(products|categories|banners)/[A-Za-z0-9_\-]+$#', $path), 404);
 
-        $root = storage_path('app/public');
+        // The public disk is configured as public_path('storage') (see config/filesystems.php)
+        $root = rtrim(str_replace('\\', '/', Storage::disk('public')->path('')), '/');
         $dest = "{$root}/thumbs/{$width}/{$path}.webp";
 
         if (!is_file($dest)) {
