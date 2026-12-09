@@ -115,7 +115,7 @@ class ProductController extends Controller
                         'is_primary' => (bool)$img->is_primary,
                     ];
                 }),
-                'variants' => $product->variants->map(function ($v) {
+                'variants' => $product->variants->reject(fn ($v) => is_numeric($v->size) && (int) $v->size <= 39)->values()->map(function ($v) {
                     return [
                         'id' => $v->id,
                         'size' => $v->size,

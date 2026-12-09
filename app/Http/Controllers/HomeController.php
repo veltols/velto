@@ -27,6 +27,18 @@ class HomeController extends Controller
 
         $categories = Category::with(['products.primaryImage'])->withCount(['products' => fn ($query) => $query->where('is_active', true)])->where('is_active', true)->orderBy('display_order')->get();
 
+        // Shoes shown on the hanging rail: each tab is one set of up to 6 products
+        $rail = fn () => Product::with('primaryImage', 'images')->where('is_active', true);
+        $byCategory = fn (string $slug) => $rail()->whereHas('category', fn ($q) => $q->where('slug', $slug))->latest()->take(6)->get();
+        $railSets = [
+            'new' => ['label' => 'New Arrivals', 'products' => $rail()->latest()->take(6)->get()],
+            'picks' => ['label' => 'Our Picks', 'products' => $rail()->where('is_featured', true)->latest('updated_at')->take(6)->get()],
+            'formal' => ['label' => 'Formal Shoes', 'products' => $byCategory('mens-formal-shoes')],
+            'winter' => ['label' => 'Winter Boots', 'products' => $byCategory('mens-chelsea-boots')],
+        ];
+        // A tab needs at least two pairs to look right on the rail
+        $railSets = array_filter($railSets, fn ($set) => $set['products']->count() >= 2);
+
         // Hero slider banners (multiple, ordered)
         $sliderBanners = Banner::where('is_active', true)->where('is_slider', true)->orderBy('sort_order')->get();
 
@@ -40,6 +52,6 @@ class HomeController extends Controller
             ->take(6)
             ->get();
 
-        return view('home', compact('featured', 'newArrivals', 'categories', 'banner', 'sliderBanners', 'reviews'));
+        return view('home', compact('featured', 'newArrivals', 'categories', 'banner', 'sliderBanners', 'reviews', 'railSets'));
     }
 }

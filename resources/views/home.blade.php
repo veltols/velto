@@ -368,6 +368,9 @@
         </div>
     </section>
 
+    <!-- Hanging rail showcase -->
+    <x-hang-rail :sets="$railSets" />
+
     <!-- New Arrivals Section (Immediately below Categories) -->
     <section id="new-arrivals" class="py-24 bg-gray-50 border-t border-b border-gray-100">
         <div class="max-w-[1920px] mx-auto px-4 sm:px-6 lg:px-12">
