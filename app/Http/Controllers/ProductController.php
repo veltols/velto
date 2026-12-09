@@ -25,6 +25,18 @@ class ProductController extends Controller
                     ? redirect()->route('shop.category', $old->category->slug, 301)
                     : redirect()->route('shop.index', [], 301);
             }
+            // The product was renamed: the old address starts with the new slug (or the other way round)
+            $renamed = Product::where('is_active', true)
+                ->where(function ($q) use ($slug) {
+                    $q->whereRaw('? LIKE CONCAT(slug, "%")', [$slug])
+                      ->orWhere(fn ($q2) => $q2->whereRaw('LENGTH(?) >= 25', [$slug])->whereRaw('slug LIKE CONCAT(?, "%")', [$slug]));
+                })
+                ->orderByRaw('LENGTH(slug) DESC')
+                ->first();
+            if ($renamed) {
+                return redirect()->route('product.show', $renamed->slug, 301);
+            }
+
             abort(404);
         }
 

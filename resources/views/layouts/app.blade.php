@@ -7,7 +7,7 @@
     @endif
     @if(config('app.env') == 'production')
     <meta name="google-site-verification" content="2gNOJLFRAmeJL8EBqmY7dWvhb0rQFdeHDWVhV0JXgLk" />
-    <meta name="robots" content="{{ request()->is('cart', 'checkout', 'checkout/*', 'account', 'account/*', 'profile', 'dashboard') ? 'noindex, follow' : 'index, follow' }}">
+    <meta name="robots" content="{{ request()->is('cart', 'checkout', 'checkout/*', 'account', 'account/*', 'profile', 'dashboard') || filled(request('search')) ? 'noindex, follow' : 'index, follow' }}">
     @endif
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">

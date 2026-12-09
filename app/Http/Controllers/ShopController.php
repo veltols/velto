@@ -24,7 +24,21 @@ class ShopController extends Controller
 
     public function category($slug, Request $request)
     {
-        $category = Category::where('slug', $slug)->firstOrFail();
+        $category = Category::where('slug', $slug)->first();
+
+        if (!$category) {
+            // Old category addresses that Google still has
+            $aliases = [
+                'mens-loafers' => 'mens-leather-loafers', 'loafers' => 'mens-leather-loafers', 'leather-loafers' => 'mens-leather-loafers',
+                'suede-loafers' => 'mens-suede-loafers', 'formal-shoes' => 'mens-formal-shoes',
+                'slipers' => 'mens-slippers', 'slippers' => 'mens-slippers', 'sandals' => 'mens-slippers',
+            ];
+            if (isset($aliases[$slug])) {
+                $query = $request->getQueryString();
+                return redirect(route('shop.category', $aliases[$slug]) . ($query ? '?' . $query : ''), 301);
+            }
+            abort(404);
+        }
         
         $query = Product::with('primaryImage', 'images', 'category', 'variants')
             ->where('category_id', $category->id)
