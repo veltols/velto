@@ -6,9 +6,7 @@
         if (!$img) {
             return asset('images/hero-shoes.png');
         }
-        return \Illuminate\Support\Str::startsWith($img->image_path, ['http://', 'https://'])
-            ? $img->image_path
-            : asset('storage/' . $img->image_path);
+        return \App\Helpers\ImageHelper::thumb($img->image_path, 480);
     };
 @endphp
 
@@ -106,7 +104,7 @@
                                 @if($product->isOnSale())<span class="hr-tag">Sale</span>@endif
                                 <span class="hr-card" style="display:block;">
                                     <span class="hr-photo" style="display:block;">
-                                        <img src="{{ $imageUrl($product) }}" alt="{{ $product->name }}" loading="lazy"
+                                        <img src="{{ $imageUrl($product) }}" alt="{{ $product->name }}" width="480" height="480" loading="lazy" decoding="async"
                                              onerror="this.onerror=null;this.src='{{ asset('images/hero-shoes.png') }}';">
                                     </span>
                                     <span class="hr-name" style="display:block;">{{ $product->name }}</span>

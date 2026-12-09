@@ -30,6 +30,7 @@ use App\Http\Controllers\Admin\ShippingRateController;
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
 
+Route::get('/storage/thumbs/{width}/{path}', [\App\Http\Controllers\ThumbnailController::class, 'show'])->where(['width' => '[0-9]+', 'path' => '[A-Za-z0-9_\-]+/[A-Za-z0-9_\-]+\.webp'])->name('thumb');
 Route::get('/about-us', [PageController::class, 'about'])->name('pages.about');
 Route::get('/contact-us', [PageController::class, 'contact'])->name('pages.contact');
 Route::get('/shipping-policy', [PageController::class, 'shipping'])->name('pages.shipping');

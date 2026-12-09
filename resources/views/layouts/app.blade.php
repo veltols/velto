@@ -89,45 +89,42 @@
         }
     </style>
     @if(config('app.env') == 'production')
-<!-- TikTok Pixel Code Start -->
+<!-- Tracking: the small stubs below run at once so no event is lost; the heavy scripts load after the page is ready -->
 <script>
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', 'G-FSQSS4MC7R');
+
+// Meta Pixel stub
+!function(f){if(f.fbq)return;var n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];}(window);
+fbq('init', '2259213124835399');
+fbq('track', 'PageView');
+
+// TikTok Pixel stub
 !function (w, d, t) {
   w.TiktokAnalyticsObject=t;var ttq=w[t]=w[t]||[];ttq.methods=["page","track","identify","instances","debug","on","off","once","ready","alias","group","enableCookie","disableCookie","holdConsent","revokeConsent","grantConsent"],ttq.setAndDefer=function(t,e){t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}};for(var i=0;i<ttq.methods.length;i++)ttq.setAndDefer(ttq,ttq.methods[i]);ttq.instance=function(t){for(
 var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n]);return e},ttq.load=function(e,n){var r="https://analytics.tiktok.com/i18n/pixel/events.js",o=n&&n.partner;ttq._i=ttq._i||{},ttq._i[e]=[],ttq._i[e]._u=r,ttq._t=ttq._t||{},ttq._t[e]=+new Date,ttq._o=ttq._o||{},ttq._o[e]=n||{};n=document.createElement("script")
 ;n.type="text/javascript",n.async=!0,n.src=r+"?sdkid="+e+"&lib="+t;e=document.getElementsByTagName("script")[0];e.parentNode.insertBefore(n,e)};
-
-
-  ttq.load('D9TEUKBC77U97D5QJ1KG');
-  ttq.page();
 }(window, document, 'ttq');
+
+(function () {
+  var started = false;
+  function add(src) { var s = document.createElement('script'); s.async = true; s.src = src; document.head.appendChild(s); }
+  function start() {
+    if (started) return; started = true;
+    add('https://www.googletagmanager.com/gtag/js?id=G-FSQSS4MC7R');
+    add('https://connect.facebook.net/en_US/fbevents.js');
+    ttq.load('D9TEUKBC77U97D5QJ1KG');
+    ttq.page();
+  }
+  // 3 seconds after the page has loaded, or at the first touch, scroll or key press (whichever comes first)
+  window.addEventListener('load', function () { setTimeout(start, 3000); });
+  ['pointerdown', 'keydown', 'scroll', 'touchstart'].forEach(function (e) { window.addEventListener(e, start, { once: true, passive: true }); });
+})();
 </script>
-<!-- TikTok Pixel Code End -->
-<!-- Meta Pixel Code -->
-<script>
-!function(f,b,e,v,n,t,s)
-{if(f.fbq)return;n=f.fbq=function(){n.callMethod?
-n.callMethod.apply(n,arguments):n.queue.push(arguments)};
-if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
-n.queue=[];t=b.createElement(e);t.async=!0;
-t.src=v;s=b.getElementsByTagName(e)[0];
-s.parentNode.insertBefore(t,s)}(window, document,'script',
-'https://connect.facebook.net/en_US/fbevents.js');
-fbq('init', '2259213124835399');
-fbq('track', 'PageView');
-</script>
-<noscript><img height="1" width="1" style="display:none"
-src="https://www.facebook.com/tr?id=2259213124835399&ev=PageView&noscript=1"
-/></noscript>
-<!-- End Meta Pixel Code -->
-<!-- Google Analytics 4 -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-FSQSS4MC7R"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-  gtag('config', 'G-FSQSS4MC7R');
-</script>
-<!-- End Google Analytics 4 -->
+<noscript><img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=2259213124835399&ev=PageView&noscript=1" /></noscript>
+<!-- End tracking -->
 @endif
 </head>
 <body class="antialiased bg-white text-gray-900 flex flex-col min-h-screen" x-data="{ mobileMenuOpen: false, cartOpen: false }">

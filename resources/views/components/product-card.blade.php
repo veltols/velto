@@ -14,14 +14,14 @@
         foreach ($sortedImages as $img) {
             if (!empty($img->image_path)) {
                 $cardImages->push([
-                    'url' => asset('storage/' . $img->image_path),
+                    'url' => \App\Helpers\ImageHelper::thumb($img->image_path, 480),
                     'alt' => $product->name,
                 ]);
             }
         }
     } elseif ($product->primaryImage && !empty($product->primaryImage->image_path)) {
         $cardImages->push([
-            'url' => asset('storage/' . $product->primaryImage->image_path),
+            'url' => \App\Helpers\ImageHelper::thumb($product->primaryImage->image_path, 480),
             'alt' => $product->name,
         ]);
     }
@@ -121,7 +121,7 @@
                                 src="{{ $img['url'] }}"
                                 alt="{{ $img['alt'] }} - View {{ $idx + 1 }}"
                                 class="w-full h-full object-contain object-center pointer-events-none"
-                                @if($idx > 0) loading="lazy" @endif
+                                width="480" height="480" loading="lazy" decoding="async"
                                 onerror="this.onerror=null;this.src='{{ asset('images/hero-shoes.png') }}';"
                             >
                         </div>
@@ -132,6 +132,7 @@
                 <img 
                     src="{{ $cardImages[0]['url'] }}"
                     alt="{{ $cardImages[0]['alt'] }}"
+                    width="480" height="480" loading="lazy" decoding="async"
                     class="w-full h-full object-contain object-center transition-transform duration-500 group-hover:scale-105"
                     onerror="this.onerror=null;this.src='{{ asset('images/hero-shoes.png') }}';"
                 >

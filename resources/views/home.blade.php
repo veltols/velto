@@ -1,6 +1,12 @@
 <x-app-layout>
     @section('title', "Men's Leather Shoes in Pakistan | Handmade in Lahore")
     @section('meta_description', "Shop handmade men's leather shoes from Lahore, Pakistan. Loafers, formal shoes, Chelsea boots and winter leather shoes by Velto. Cash on delivery across Pakistan.")
+    @if($sliderBanners->isNotEmpty() && $sliderBanners->first()->image_path)
+        @push('seo')
+            <link rel="preload" as="image" href="{{ Storage::url($sliderBanners->first()->image_path) }}" imagesrcset="{{ \App\Helpers\ImageHelper::thumb($sliderBanners->first()->image_path, 960) }} 960w, {{ Storage::url($sliderBanners->first()->image_path) }} 1945w" imagesizes="100vw" fetchpriority="high">
+        @endpush
+    @endif
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
     <!-- Swiper CSS -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" />
 
@@ -15,6 +21,7 @@
                         {{-- Slide Image (object-cover with balanced height so it is not heavily zoomed) --}}
                         @if($slide->image_path)
                             <img src="{{ Storage::url($slide->image_path) }}"
+                                 srcset="{{ \App\Helpers\ImageHelper::thumb($slide->image_path, 960) }} 960w, {{ Storage::url($slide->image_path) }} 1945w" sizes="100vw" width="1920" height="800"
                                  alt="{{ $slide->title ?: 'Velto Banner' }}"
                                  class="absolute inset-0 w-full h-full object-cover object-center hero-slide-img"
                                  loading="{{ $index === 0 ? 'eager' : 'lazy' }}"
@@ -307,12 +314,12 @@
                                 if (\Illuminate\Support\Str::startsWith($category->image, ['http://', 'https://'])) {
                                     $imageUrl = $category->image;
                                 } else {
-                                    $imageUrl = asset('storage/' . $category->image);
+                                    $imageUrl = \App\Helpers\ImageHelper::thumb($category->image, 640);
                                 }
                             } 
                             // 2. Secondary: Fallback to first product image in this category
                             elseif ($category->products->isNotEmpty() && $category->products->first()->primaryImage) {
-                                $imageUrl = asset('storage/' . $category->products->first()->primaryImage->image_path);
+                                $imageUrl = \App\Helpers\ImageHelper::thumb($category->products->first()->primaryImage->image_path, 640);
                             } 
                             // 3. Fallback default
                             else {
@@ -326,6 +333,7 @@
                                     <a href="{{ route('shop.category', $category->slug) }}" class="block w-full h-full">
                                         <img src="{{ $imageUrl }}" 
                                              alt="{{ $category->name }} for Men - Velto" 
+                                             width="640" height="800" loading="lazy" decoding="async"
                                              class="w-full h-full object-cover object-center transition duration-700 ease-out group-hover:scale-105"
                                              onerror="this.onerror=null;this.src='{{ asset('images/hero-shoes.png') }}';">
                                         <div class="absolute inset-0 bg-black/10 group-hover:bg-black/25 transition duration-300"></div>
