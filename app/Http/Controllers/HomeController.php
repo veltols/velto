@@ -31,8 +31,8 @@ class HomeController extends Controller
         $rail = fn () => Product::with('primaryImage', 'images')->where('is_active', true);
         $byCategory = fn (string $slug) => $rail()->whereHas('category', fn ($q) => $q->where('slug', $slug))->latest()->take(6)->get();
         $railSets = [
-            'new' => ['label' => 'New Arrivals', 'products' => $rail()->latest()->take(6)->get()],
             'picks' => ['label' => 'Our Picks', 'products' => $rail()->where('is_featured', true)->latest('updated_at')->take(6)->get()],
+            'loafers' => ['label' => 'Leather Loafers', 'products' => $byCategory('mens-leather-loafers')],
             'formal' => ['label' => 'Formal Shoes', 'products' => $byCategory('mens-formal-shoes')],
             'winter' => ['label' => 'Winter Boots', 'products' => $byCategory('mens-chelsea-boots')],
         ];
