@@ -76,13 +76,13 @@
                     <div class="grid grid-cols-1 gap-y-6 gap-x-4 sm:grid-cols-2">
                         <div class="sm:col-span-2">
                             <label for="customer_name" class="block text-sm font-medium text-gray-700">Full Name</label>
-                            <input type="text" name="customer_name" id="customer_name" value="{{ old('customer_name', auth()->user() ? auth()->user()->name : '') }}" required class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-black focus:border-black sm:text-sm">
+                            <input type="text" name="customer_name" id="customer_name" autocomplete="name" value="{{ old('customer_name', auth()->user() ? auth()->user()->name : '') }}" required class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-black focus:border-black sm:text-sm">
                             @error('customer_name') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
                         </div>
 
                         <div class="sm:col-span-2">
-                            <label for="email" class="block text-sm font-medium text-gray-700">Email Address</label>
-                            <input type="email" name="email" id="email" value="{{ old('email', auth()->user() ? auth()->user()->email : '') }}" required class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-black focus:border-black sm:text-sm">
+                            <label for="email" class="block text-sm font-medium text-gray-700">Email Address <span class="text-gray-500">(optional)</span></label>
+                            <input type="email" name="email" id="email" value="{{ old('email', auth()->user() ? auth()->user()->email : '') }}" autocomplete="email" class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-black focus:border-black sm:text-sm">
                             @error('email') <p class="text-gray-900 font-bold text-xs mt-1">{{ $message }}</p> @enderror
                         </div>
 
@@ -158,19 +158,19 @@
 
                         <div class="sm:col-span-2">
                             <label for="shipping_address" class="block text-sm font-medium text-gray-700">Address</label>
-                            <textarea name="shipping_address" id="shipping_address" rows="3" required class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-black focus:border-black sm:text-sm">{{ old('shipping_address', auth()->user() ? auth()->user()->address : '') }}</textarea>
+                            <textarea name="shipping_address" id="shipping_address" autocomplete="street-address" rows="3" required class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-black focus:border-black sm:text-sm">{{ old('shipping_address', auth()->user() ? auth()->user()->address : '') }}</textarea>
                             @error('shipping_address') <p class="text-gray-900 font-bold text-xs mt-1">{{ $message }}</p> @enderror
                         </div>
 
                         <div>
                             <label for="city" class="block text-sm font-medium text-gray-700">City</label>
-                            <input type="text" name="city" id="city" value="{{ old('city', auth()->user() ? auth()->user()->city : '') }}" required class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-black focus:border-black sm:text-sm">
+                            <input type="text" name="city" id="city" autocomplete="address-level2" value="{{ old('city', auth()->user() ? auth()->user()->city : '') }}" required class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-black focus:border-black sm:text-sm">
                             @error('city') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
                         </div>
 
                         <div>
                             <label for="postal_code" class="block text-sm font-medium text-gray-700">Postal Code</label>
-                            <input type="text" name="postal_code" id="postal_code" value="{{ old('postal_code', auth()->user() ? auth()->user()->postal_code : '') }}" class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-black focus:border-black sm:text-sm">
+                            <input type="text" name="postal_code" id="postal_code" autocomplete="postal-code" value="{{ old('postal_code', auth()->user() ? auth()->user()->postal_code : '') }}" class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-black focus:border-black sm:text-sm">
                         </div>
                     </div>
                 </div>

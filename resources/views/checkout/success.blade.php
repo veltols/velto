@@ -10,7 +10,11 @@
                     </div>
                     <h1 class="text-3xl font-serif font-bold text-gray-900 mb-2">Thank you for your order!</h1>
                     <p class="text-gray-500">Your order <span class="font-bold text-gray-900">{{ $order->order_number }}</span> has been placed successfully.</p>
-                    <p class="text-gray-500 mt-2">We've sent a confirmation email to <span class="font-medium text-gray-900">{{ $order->email }}</span>.</p>
+                    @if($order->email)
+                        <p class="text-gray-500 mt-2">We've sent a confirmation email to <span class="font-medium text-gray-900">{{ $order->email }}</span>.</p>
+                    @else
+                        <p class="text-gray-500 mt-2">We will contact you on <span class="font-medium text-gray-900">{{ $order->phone }}</span> to confirm your order.</p>
+                    @endif
                 </div>
                 
                 <div class="p-8">

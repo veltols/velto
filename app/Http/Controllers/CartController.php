@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Cart;
 use App\Models\Product; 
 use App\Models\ProductVariant;
+use App\Models\ShippingRate;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Session;
 use Illuminate\Support\Str;
@@ -45,7 +46,13 @@ class CartController extends Controller
             return $price * $item->quantity;
         });
 
-        return view('cart.index', compact('cartItems', 'subtotal'));
+        // Same default rate as the rest of the site; the final amount is set at checkout by city
+        $rate = ShippingRate::where('is_active', true)->where('is_default', true)->first()
+            ?? ShippingRate::where('is_active', true)->first();
+        $shippingRate = $rate ? (float) $rate->rate : 0;
+        $freeShippingFrom = $rate ? (float) $rate->min_order_amount : 0;
+
+        return view('cart.index', compact('cartItems', 'subtotal', 'shippingRate', 'freeShippingFrom'));
     }
 
     public function store(Request $request)

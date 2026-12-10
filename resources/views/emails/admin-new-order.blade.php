@@ -234,7 +234,7 @@
             </div>
             <div class="card-row">
                 <div class="card-label">Email:</div>
-                <div class="card-val">{{ $order->email }}</div>
+                <div class="card-val">{{ $order->email ?: 'Not given' }}</div>
             </div>
             <div class="card-row">
                 <div class="card-label">Delivery City:</div>

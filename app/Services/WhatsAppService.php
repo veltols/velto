@@ -63,7 +63,7 @@ class WhatsAppService
         $message = "🔔 *New Order Placed!*\n\n";
         $message .= "*Order Number:* " . $order->order_number . "\n";
         $message .= "*Customer:* " . $order->customer_name . " (" . $order->phone . ")\n";
-        $message .= "*Email:* " . $order->email . "\n";
+        $message .= "*Email:* " . ($order->email ?: 'Not given') . "\n";
         $message .= "*Shipping Address:* " . $order->shipping_address . ", " . $order->city . "\n\n";
         
         $message .= "*Items:*\n";

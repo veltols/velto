@@ -433,18 +433,18 @@
                             <div id="main-action-buttons" class="grid grid-cols-3 gap-2 sm:gap-2.5 w-full">
                                 <!-- Add to Bag -->
                                 <button type="submit" 
-                                        :disabled="loading || buyLoading || !canAddToCart"
+                                        :disabled="loading || buyLoading"
                                         class="bg-white border-2 border-black text-black h-11 sm:h-12 px-2 sm:px-3 text-[11px] sm:text-xs font-bold uppercase tracking-wider hover:bg-black hover:text-white disabled:opacity-40 disabled:cursor-not-allowed transition-all duration-200 flex items-center justify-center gap-1.5 rounded-md shadow-xs active:scale-[0.98]">
                                     <svg x-show="!loading" class="w-3.5 h-3.5 sm:w-4 sm:h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
-                                    <span class="truncate" x-text="loading ? 'Adding...' : (isPreOrder ? 'Pre-Order' : 'Add to Bag')"></span>
+                                    <span style="display:flex;flex-direction:column;line-height:1.15;min-width:0;"><span x-text="loading ? 'Adding...' : (isPreOrder ? 'Add to Cart' : 'Add to Bag')"></span><span x-show="isPreOrder && !loading" style="font-size:9px;font-weight:600;">(Pre-order)</span></span>
                                 </button>
 
                                 <!-- Buy Now Button -->
                                 <button type="button" 
                                         @click="buyNow()"
-                                        :disabled="loading || buyLoading || !canAddToCart"
+                                        :disabled="loading || buyLoading"
                                         class="bg-black border-2 border-black text-white h-11 sm:h-12 px-2 sm:px-3 text-[11px] sm:text-xs font-bold uppercase tracking-wider hover:bg-neutral-800 disabled:opacity-40 disabled:cursor-not-allowed transition-all duration-200 flex items-center justify-center gap-1.5 rounded-md shadow-sm active:scale-[0.98]">
-                                    <span class="truncate" x-text="buyLoading ? 'Redirecting...' : (isPreOrder ? 'Pre-Order' : 'Buy Now')"></span>
+                                    <span style="display:flex;flex-direction:column;line-height:1.15;min-width:0;"><span x-text="buyLoading ? 'Redirecting...' : 'Buy Now'"></span><span x-show="isPreOrder && !buyLoading" style="font-size:9px;font-weight:600;">(Pre-order)</span></span>
                                     <svg x-show="!buyLoading" class="w-3.5 h-3.5 sm:w-4 sm:h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
                                     </svg>
@@ -928,6 +928,7 @@
             @endif
             <!-- Size Guide Modal -->
             <div x-show="showSizeGuide" 
+                 @keydown.escape.window="showSizeGuide = false"
                  class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm"
                  x-transition:enter="transition ease-out duration-300"
                  x-transition:enter-start="opacity-0"
@@ -937,7 +938,7 @@
                  x-transition:leave-end="opacity-0"
                  style="display: none;">
                 
-                <div class="bg-white rounded-lg shadow-xl w-full max-w-lg relative overflow-hidden"
+                <div class="bg-white rounded-lg shadow-xl w-full max-w-lg relative overflow-hidden" style="max-height:90vh;overflow-y:auto;"
                      @click.away="showSizeGuide = false"
                      x-transition:enter="transition ease-out duration-300"
                      x-transition:enter-start="opacity-0 scale-95 translate-y-4"
@@ -951,11 +952,12 @@
                         <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
                     </button>
 
-                    <div class="p-8">
+                    <style>@media (max-width: 639px) { .size-guide-body { padding: 24px 12px !important; } .size-chart th, .size-chart td { padding: 8px 3px !important; font-size: 12px !important; } }</style>
+                    <div class="p-8 size-guide-body">
                         <h3 class="text-xl font-bold uppercase tracking-wide text-gray-900 mb-6 text-center">Men Shoe Size Chart</h3>
                         
                         <div class="overflow-x-auto">
-                            <table class="w-full text-center border-collapse border border-gray-200">
+                            <table class="size-chart w-full text-center border-collapse border border-gray-200">
                                 <thead>
                                     <tr class="bg-gray-50">
                                         <th class="border border-gray-200 p-3 text-sm font-bold text-gray-900 uppercase">PK / UK</th>
@@ -992,6 +994,18 @@
                                 </tbody>
                             </table>
                         </div>
+
+                        <div style="margin-top:20px;font-size:13px;line-height:1.7;color:#4b5563;">
+                            <h4 style="font-weight:700;color:#111827;text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px;">How to measure your foot (cm)</h4>
+                            <ol style="list-style:decimal;padding-left:18px;">
+                                <li>Put a sheet of paper on the floor against a wall.</li>
+                                <li>Stand on it with your heel touching the wall, wearing the socks you will use.</li>
+                                <li>Mark the tip of your longest toe.</li>
+                                <li>Measure from the wall edge of the paper to the mark in centimetres.</li>
+                                <li>Do both feet and use the longer one.</li>
+                            </ol>
+                            <p style="margin-top:8px;">Not sure of your size? Send us the measurement on <a href="https://wa.me/923069101633" target="_blank" rel="noopener" style="text-decoration:underline;color:#111827;">WhatsApp</a> and we will help.</p>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -1013,7 +1027,7 @@
                     <svg x-show="!loading" class="w-3.5 h-3.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/>
                     </svg>
-                    <span class="truncate" x-text="loading ? 'Adding...' : (isPreOrder ? 'Pre-Order' : 'Add to Bag')"></span>
+                    <span style="display:flex;flex-direction:column;line-height:1.15;min-width:0;"><span x-text="loading ? 'Adding...' : (isPreOrder ? 'Add to Cart' : 'Add to Bag')"></span><span x-show="isPreOrder && !loading" style="font-size:9px;font-weight:600;">(Pre-order)</span></span>
                 </button>
 
                 <!-- Buy Now Button -->
@@ -1021,7 +1035,7 @@
                         @click="buyNow()"
                         :disabled="loading || buyLoading"
                         class="bg-black border-2 border-black text-white h-11 px-1.5 text-[11px] font-bold uppercase tracking-wider hover:bg-neutral-800 disabled:opacity-40 disabled:cursor-not-allowed transition-all duration-200 flex items-center justify-center gap-1 rounded-md shadow-sm active:scale-[0.98]">
-                    <span class="truncate" x-text="buyLoading ? 'Redirecting...' : (isPreOrder ? 'Pre-Order' : 'Buy Now')"></span>
+                    <span style="display:flex;flex-direction:column;line-height:1.15;min-width:0;"><span x-text="buyLoading ? 'Redirecting...' : 'Buy Now'"></span><span x-show="isPreOrder && !buyLoading" style="font-size:9px;font-weight:600;">(Pre-order)</span></span>
                     <svg x-show="!buyLoading" class="w-3.5 h-3.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
                     </svg>
@@ -1203,11 +1217,9 @@
                     } else if (this.uniqueColors.length > 1) {
                         this.selectColor(this.uniqueColors[0]);
                     } else if (this.variants && this.variants.length > 0) {
-                        const firstAvailable = this.variants.find(v => v.stock_quantity > 0) || this.variants[0];
-                        if (firstAvailable) {
-                            this.selectedVariant = firstAvailable;
-                            this.selectedColor = firstAvailable.color || null;
-                        }
+                        this.selectedColor = this.variants[0].color || null;
+                        // Only pick a size when there is just one to pick
+                        if (this.availableSizes.length === 1) this.selectedVariant = this.availableSizes[0];
                         this.initSwipers();
                     } else {
                         this.initSwipers();
@@ -1309,12 +1321,14 @@
                 },
 
                 selectColor(color) {
+                    const previousSize = this.selectedVariant ? this.selectedVariant.size : null;
                     this.selectedColor = color;
                     this.selectedVariant = null;
                     this.quantity = 1;
                     this.$nextTick(() => {
-                        const firstAvailable = this.availableSizes.find(v => v.stock_quantity > 0) || this.availableSizes[0];
-                        if (firstAvailable) this.selectedVariant = firstAvailable;
+                        // The customer chooses the size; keep their choice when they switch colour
+                        const sizes = this.availableSizes;
+                        this.selectedVariant = sizes.find(v => v.size === previousSize) || (sizes.length === 1 ? sizes[0] : null);
                         this.initSwipers();
                     });
                 },

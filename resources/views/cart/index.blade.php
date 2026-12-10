@@ -111,15 +111,18 @@
                             <dd class="text-sm font-medium text-gray-900" x-text="cartTotalFormatted"></dd>
                         </div>
                         <div class="flex items-center justify-between border-t border-gray-200 pt-4">
-                            <dt class="text-sm text-gray-600">Shipping estimate</dt>
-                            <dd class="text-sm font-medium text-gray-900">Calculated at checkout</dd>
+                            <dt class="text-sm text-gray-600">Shipping</dt>
+                            <dd class="text-sm font-medium text-gray-900" x-text="shippingCost > 0 ? 'Rs. ' + numberFormat(shippingCost) : 'FREE'"></dd>
                         </div>
                         
                         <div class="flex items-center justify-between border-t border-gray-200 pt-4">
                             <dt class="text-base font-bold text-gray-900">Order Total</dt>
-                            <dd class="text-xl font-bold text-gray-900" x-text="cartTotalFormatted"></dd>
+                            <dd class="text-xl font-bold text-gray-900" x-text="'Rs. ' + numberFormat(cartTotal + shippingCost)"></dd>
                         </div>
                     </dl>
+                    @if($freeShippingFrom > 0)
+                        <p class="mt-3 text-xs text-gray-500">Free shipping on orders of Rs. {{ number_format($freeShippingFrom) }} or more.</p>
+                    @endif
 
                     <div class="mt-8">
                         <a href="{{ route('checkout.index') }}" class="w-full bg-black text-white h-12 flex items-center justify-center rounded-sm text-sm font-bold uppercase tracking-[0.15em] shadow-lg hover:shadow-xl hover:bg-gray-800 transition transform hover:-translate-y-0.5">
@@ -182,6 +185,11 @@
                 
                 cartTotal: {{ $subtotal }},
 
+                shippingRate: {{ (float) $shippingRate }},
+                freeShippingFrom: {{ (float) $freeShippingFrom }},
+                get shippingCost() {
+                    return this.freeShippingFrom > 0 && this.cartTotal >= this.freeShippingFrom ? 0 : this.shippingRate;
+                },
                 get cartTotalFormatted() {
                     return 'Rs. ' + this.numberFormat(this.cartTotal);
                 },

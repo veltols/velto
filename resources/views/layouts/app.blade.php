@@ -165,7 +165,7 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
     </div>
 
     <!-- Main Header -->
-    <header class="bg-white border-b border-gray-100 sticky top-0 z-40">
+    <header class="bg-white border-b border-gray-100 sticky top-0 z-40" x-data="{ searchOpen: false }">
         <div class="max-w-[1920px] mx-auto px-4 sm:px-6 lg:px-12">
             <div class="flex justify-between items-center h-20 lg:h-24">
                 
@@ -193,6 +193,10 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
 
                 <!-- Right Actions -->
                 <div class="flex items-center  lg:space-x-8">
+                    <button type="button" class="lg:hidden p-2 text-gray-900" aria-label="Search" :aria-expanded="searchOpen"
+                            @click="searchOpen = !searchOpen; if (searchOpen) $nextTick(() => $refs.mobileSearch.focus())">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                    </button>
                      @auth
                         <div class="relative" x-data="{ userOpen: false }">
                             <button @click="userOpen = !userOpen" class="flex items-center space-x-2 text-gray-900 hover:text-gray-600 transition">
@@ -242,6 +246,16 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
                     </a>
                 </div>
             </div>
+        </div>
+
+        <!-- Search (phones and tablets) -->
+        <div x-cloak x-show="searchOpen" x-transition.opacity class="lg:hidden border-t border-gray-100 bg-white px-4 py-3" @keydown.escape="searchOpen = false">
+            <form action="{{ route('shop.index') }}" method="GET" role="search" class="flex items-center border border-gray-200 rounded-full overflow-hidden">
+                <input x-ref="mobileSearch" type="search" name="search" value="{{ request('search') }}" required placeholder="Search for products..." class="w-full border-none bg-transparent px-4 py-3 text-sm focus:ring-0" style="font-size:16px;">
+                <button type="submit" aria-label="Search" class="px-4 py-3 text-gray-500">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                </button>
+            </form>
         </div>
     </header>
 

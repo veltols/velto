@@ -70,7 +70,7 @@ class CheckoutController extends Controller
                 'string',
                 'regex:/^(03\d{9}|3\d{9}|923\d{9}|\+923\d{9}|\+[1-9]\d{9,14})$/',
             ],
-            'email' => 'required|email|max:255',
+            'email' => 'nullable|email|max:255',
             'country' => 'sometimes|nullable|string|max:100',
             'shipping_address' => 'required|string',
             'city' => 'required|string|max:100',
@@ -94,8 +94,9 @@ class CheckoutController extends Controller
         // Determine user (Guest or Auth)
         $user = auth()->user();
         
-        if (!$user) {
-            $email = $validated['email'];
+        // Without an email there is no account: the order is placed as a guest
+        $email = $validated['email'] ?? null;
+        if (!$user && $email) {
             $user = User::where('email', $email)->first();
 
             // An existing account is never logged in from checkout: knowing an email
@@ -119,7 +120,7 @@ class CheckoutController extends Controller
             }
         }
 
-        $userId = $user->id;
+        $userId = $user?->id;
         $sessionId = $this->getSessionId();
 
         // A guest only owns the cart of this session
@@ -153,7 +154,7 @@ class CheckoutController extends Controller
                 'user_id' => $userId,
                 'order_number' => 'ORD-' . strtoupper(Str::random(10)),
                 'customer_name' => $validated['customer_name'],
-                'email' => $validated['email'],
+                'email' => $validated['email'] ?? '',
                 'phone' => $validated['phone'],
                 'shipping_address' => $validated['shipping_address'],
                 'city' => $validated['city'],

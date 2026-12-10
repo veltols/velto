@@ -203,10 +203,10 @@
                             <button 
                                 type="button" 
                                 @click="addToCartFromModal()"
-                                :disabled="adding || !canAddToCart"
+                                :disabled="adding"
                                 class="flex-1 bg-black text-white h-11 px-6 text-xs sm:text-sm font-black uppercase tracking-[0.15em] hover:bg-neutral-800 disabled:opacity-50 disabled:cursor-not-allowed transition flex items-center justify-center gap-2"
                             >
-                                <span x-text="adding ? 'ADDING...' : (isPreOrder ? 'PRE-ORDER' : 'ADD TO CART')"></span>
+                                <span x-text="adding ? 'ADDING...' : (isPreOrder ? 'ADD TO CART (PRE-ORDER)' : 'ADD TO CART')"></span>
                             </button>
                         </div>
 
@@ -262,8 +262,7 @@
                         if (this.uniqueColors.length > 0) {
                             this.selectColor(this.uniqueColors[0]);
                         } else if (this.product.variants && this.product.variants.length > 0) {
-                            const firstInStock = this.product.variants.find(v => v.stock_quantity > 0) || this.product.variants[0];
-                            this.selectedVariant = firstInStock;
+                            if (this.product.variants.length === 1) this.selectedVariant = this.product.variants[0];
                         }
                     }
                     this.isLoading = false;
@@ -319,10 +318,10 @@
             },
 
             selectColor(color) {
+                const previousSize = this.selectedVariant ? this.selectedVariant.size : null;
                 this.selectedColor = color;
                 const sizes = this.product.variants.filter(v => v.color === color);
-                const firstAvailable = sizes.find(v => v.stock_quantity > 0) || sizes[0];
-                this.selectedVariant = firstAvailable || null;
+                this.selectedVariant = sizes.find(v => v.size === previousSize) || (sizes.length === 1 ? sizes[0] : null);
 
                 if (this.product && this.product.images && color) {
                     const match = this.product.images.find(img => img.color && img.color.toLowerCase().trim() === color.toLowerCase().trim());
@@ -369,7 +368,7 @@
 
             addToCartFromModal() {
                 if (!this.canAddToCart) {
-                    showNotification('Please select an available size', 'error');
+                    showNotification('Please select a size', 'error');
                     return;
                 }
 
