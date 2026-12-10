@@ -436,7 +436,7 @@
                                         :disabled="loading || buyLoading"
                                         class="bg-white border-2 border-black text-black h-11 sm:h-12 px-2 sm:px-3 text-[11px] sm:text-xs font-bold uppercase tracking-wider hover:bg-black hover:text-white disabled:opacity-40 disabled:cursor-not-allowed transition-all duration-200 flex items-center justify-center gap-1.5 rounded-md shadow-xs active:scale-[0.98]">
                                     <svg x-show="!loading" class="w-3.5 h-3.5 sm:w-4 sm:h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
-                                    <span style="display:flex;flex-direction:column;line-height:1.15;min-width:0;"><span x-text="loading ? 'Adding...' : (isPreOrder ? 'Add to Cart' : 'Add to Bag')"></span><span x-show="isPreOrder && !loading" style="font-size:9px;font-weight:600;">(Pre-order)</span></span>
+                                    <span style="display:flex;flex-direction:column;line-height:1.15;min-width:0;"><span x-text="loading ? 'Adding...' : 'Add to Cart'"></span><span x-show="isPreOrder && !loading" style="font-size:9px;font-weight:600;">(Pre-order)</span></span>
                                 </button>
 
                                 <!-- Buy Now Button -->
@@ -1027,7 +1027,7 @@
                     <svg x-show="!loading" class="w-3.5 h-3.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/>
                     </svg>
-                    <span style="display:flex;flex-direction:column;line-height:1.15;min-width:0;"><span x-text="loading ? 'Adding...' : (isPreOrder ? 'Add to Cart' : 'Add to Bag')"></span><span x-show="isPreOrder && !loading" style="font-size:9px;font-weight:600;">(Pre-order)</span></span>
+                    <span style="display:flex;flex-direction:column;line-height:1.15;min-width:0;"><span x-text="loading ? 'Adding...' : 'Add to Cart'"></span><span x-show="isPreOrder && !loading" style="font-size:9px;font-weight:600;">(Pre-order)</span></span>
                 </button>
 
                 <!-- Buy Now Button -->
