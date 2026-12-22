@@ -93,6 +93,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::post('coupons', [CouponController::class, 'store'])->name('coupons.store');
         Route::get('coupons/{batch}', [CouponController::class, 'show'])->name('coupons.show');
         Route::get('coupons/{batch}/download', [CouponController::class, 'download'])->name('coupons.download');
+        Route::get('coupons/{batch}/edit', [CouponController::class, 'edit'])->name('coupons.edit');
+        Route::put('coupons/{batch}', [CouponController::class, 'update'])->name('coupons.update');
         Route::post('coupons/{batch}/codes', [CouponController::class, 'addCodes'])->name('coupons.add-codes');
         Route::patch('coupons/{batch}/toggle', [CouponController::class, 'toggle'])->name('coupons.toggle');
         Route::delete('coupons/{batch}', [CouponController::class, 'destroy'])->name('coupons.destroy');

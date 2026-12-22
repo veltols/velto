@@ -103,6 +103,49 @@ class CouponController extends Controller
             ->with('success', $created . ' promo codes created. Download the list and share it with your partner.');
     }
 
+    public function edit(CouponBatch $batch)
+    {
+        return view('admin.coupons.edit', compact('batch'));
+    }
+
+    /** Change the discount and rules of a batch. All its codes follow, the ones already given out too. */
+    public function update(Request $request, CouponBatch $batch)
+    {
+        $validated = $request->validate([
+            'name' => 'required|string|max:255',
+            'discount_type' => 'required|in:percent,fixed',
+            'discount_value' => 'required|numeric|min:1',
+            'max_discount' => 'nullable|numeric|min:1',
+            'min_order' => 'nullable|numeric|min:0',
+            'expires_at' => 'nullable|date',
+            'uses_mode' => 'required|in:once,limited,unlimited',
+            'uses_per_code' => 'required_if:uses_mode,limited|nullable|integer|min:2|max:1000000',
+            'notes' => 'nullable|string|max:255',
+        ]);
+
+        if ($validated['discount_type'] === 'percent' && $validated['discount_value'] > 100) {
+            return back()->withInput()->withErrors(['discount_value' => 'A percentage cannot be more than 100.']);
+        }
+
+        $batch->update([
+            'name' => $validated['name'],
+            'discount_type' => $validated['discount_type'],
+            'discount_value' => $validated['discount_value'],
+            'max_discount' => $validated['discount_type'] === 'percent' ? ($validated['max_discount'] ?? null) : null,
+            'min_order' => $validated['min_order'] ?? null,
+            'expires_at' => $validated['expires_at'] ?? null,
+            'once_per_customer' => $validated['uses_mode'] !== 'once' && $request->boolean('once_per_customer'),
+            'uses_per_code' => match ($validated['uses_mode']) {
+                'once' => 1,
+                'limited' => (int) $validated['uses_per_code'],
+                default => null,
+            },
+            'notes' => $validated['notes'] ?? null,
+        ]);
+
+        return redirect()->route('admin.coupons.show', $batch)->with('success', 'Batch updated. The new discount applies to all its codes from now on.');
+    }
+
     /** Add more codes to a batch that already exists (same discount and rules). */
     public function addCodes(Request $request, CouponBatch $batch)
     {

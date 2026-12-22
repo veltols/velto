@@ -22,6 +22,7 @@
                 </p>
             </div>
             <div class="flex items-center gap-2">
+                <a href="{{ route('admin.coupons.edit', $batch) }}" class="inline-flex items-center rounded-md border border-gray-300 bg-white px-4 py-2.5 text-sm font-semibold text-gray-900 hover:bg-gray-50">Edit discount</a>
                 <a href="{{ route('admin.coupons.download', $batch) }}" class="inline-flex items-center rounded-md bg-black px-4 py-2.5 text-sm font-semibold text-white hover:bg-gray-800">Download CSV</a>
                 <form action="{{ route('admin.coupons.toggle', $batch) }}" method="POST">
                     @csrf @method('PATCH')

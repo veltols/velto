@@ -59,6 +59,7 @@
                                 </td>
                                 <td class="px-6 py-4 text-right text-sm whitespace-nowrap">
                                     <a href="{{ route('admin.coupons.show', $batch) }}" class="text-gray-700 hover:text-black font-medium">Open</a>
+                                    <a href="{{ route('admin.coupons.edit', $batch) }}" class="ml-3 text-gray-700 hover:text-black font-medium">Edit</a>
                                     <a href="{{ route('admin.coupons.download', $batch) }}" class="ml-3 text-gray-700 hover:text-black font-medium">Download</a>
                                 </td>
                             </tr>
