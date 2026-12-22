@@ -1,8 +1,9 @@
 <x-app-layout>
-    @section('title', isset($category) ? $category->name . ' in Pakistan' : "Shop Men's Leather Shoes")
+    @section('title', isset($category) ? $category->name . ' in Pakistan – Handmade Leather, COD' : "Shop Men's Leather Shoes – Handmade in Lahore, COD")
+    @section('title_suffix', 'Velto')
     @section('meta_description', isset($category)
-        ? Str::limit($category->description ?: 'Shop ' . $category->name . ' by Velto. Cash on delivery across Pakistan.', 155)
-        : "Shop Velto men's leather loafers, suede loafers, formal shoes and slippers. Cash on delivery across Pakistan.")
+        ? \App\Support\Seo::categoryDescription($category->name, $category->description, $fromPrice ?? null)
+        : "Shop handmade men's leather loafers, suede loafers, formal shoes and slippers from Lahore. Cash on delivery across Pakistan, 7-day exchange.")
     @section('canonical_url', url()->current() . ($products->currentPage() > 1 ? '?page=' . $products->currentPage() : ''))
     @section('og_image', url('images/banner-shoes-wide.png'))
     <style>

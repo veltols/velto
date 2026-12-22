@@ -7,8 +7,9 @@
             'notes' => 'Delivery within 4-5 business days'
         ];
     @endphp
-    @section('title', $product->name)
-    @section('meta_description', Str::limit(trim(preg_replace('/\s+/', ' ', str_replace('**', '', strip_tags($product->description ?: $product->name)))), 110) . ' Cash on delivery across Pakistan.')
+    @section('title', \App\Support\Seo::productTitle($product))
+    @section('title_suffix', 'Velto')
+    @section('meta_description', \App\Support\Seo::productDescription($product))
     @section('og_type', 'product')
     @section('og_image', $product->primaryImage ? url('storage/' . $product->primaryImage->image_path) : ($product->images->isNotEmpty() ? url('storage/' . $product->images->first()->image_path) : url('images/headerlogo.png')))
     

@@ -11,7 +11,7 @@
     @endif
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>@hasSection('title') @yield('title') | Velto Leather Shoes  @else Velto Leather Shoes: Premium Quality Men's Shoes Brand | Top Shoes Brand | Velto Leather Shoes @endif</title>
+    <title>@hasSection('title') @yield('title') | @yield('title_suffix', 'Velto Leather Shoes')  @else Velto Leather Shoes: Premium Quality Men's Shoes Brand | Top Shoes Brand | Velto Leather Shoes @endif</title>
     
     <!-- SEO Meta Tags -->
     <meta name="description" content="@yield('meta_description', 'Best quality men\'s shoes. Velto Leather Shoes Top Shoes Brand in Pakistan. Shop our latest collection of stylish and comfortable footwear designed to elevate your everyday look. Cash on delivery across Pakistan.')">
@@ -21,7 +21,7 @@
     <!-- Open Graph / Facebook -->
     <meta property="og:type" content="@yield('og_type', 'website')">
     <meta property="og:url" content="@yield('canonical_url', url()->current())">
-    <meta property="og:title" content="@hasSection('title') @yield('title') | Velto Leather Shoes @else Velto Leather Shoes: Premium Quality Men's Shoes Brand | Top Shoes Brand – Velto Leather Shoes @endif">
+    <meta property="og:title" content="@hasSection('title') @yield('title') | @yield('title_suffix', 'Velto Leather Shoes') @else Velto Leather Shoes: Premium Quality Men's Shoes Brand | Top Shoes Brand – Velto Leather Shoes @endif">
     <meta property="og:description" content="@yield('meta_description', 'Best quality men\'s shoes. Velto Leather Shoes Top Shoes Brand in Pakistan. Shop our latest collection of stylish and comfortable footwear.')">
     <meta property="og:image" content="@yield('og_image', url('images/velto_social_share.webp'))">
     <meta property="og:site_name" content="{{ config('app.name', 'Velto Leather Shoes') }}">

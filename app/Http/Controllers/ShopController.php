@@ -50,7 +50,10 @@ class ShopController extends Controller
             
         $filterData = $this->getFilterData();
 
-        return view('shop.index', array_merge(['products' => $products, 'category' => $category], $filterData));
+        $fromPrice = Product::where('category_id', $category->id)->where('is_active', true)
+            ->selectRaw('MIN(COALESCE(sale_price, base_price)) as lowest')->value('lowest');
+
+        return view('shop.index', array_merge(['products' => $products, 'category' => $category, 'fromPrice' => $fromPrice ? (float) $fromPrice : null], $filterData));
     }
 
     private function applyFilters($query, Request $request)
