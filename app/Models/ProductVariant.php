@@ -31,6 +31,16 @@ class ProductVariant extends Model
         return $this->belongsTo(Product::class);
     }
 
+    /** Can this many pairs be ordered right now? A size with no stock needs pre-orders to be allowed. */
+    public function canBeOrdered(int $quantity): bool
+    {
+        $stock = (int) $this->stock_quantity;
+        if ($stock > 0) {
+            return $quantity <= $stock;
+        }
+        return $this->product->allowsPreorder();
+    }
+
     public function getFinalPriceAttribute()
     {
         $basePrice = $this->price ?? $this->product->base_price;

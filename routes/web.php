@@ -17,6 +17,7 @@ use App\Http\Controllers\Admin\ReportController;
 use App\Http\Controllers\Admin\BannerController;
 use App\Http\Controllers\Admin\ReviewController as AdminReviewController;
 use App\Http\Controllers\Admin\ShippingRateController;
+use App\Http\Controllers\Admin\CouponController;
 /*
 |--------------------------------------------------------------------------
 | Web Routes
@@ -52,6 +53,8 @@ Route::delete('/cart/{id}', [CartController::class, 'destroy'])->name('cart.dest
 Route::get('/checkout', [CheckoutController::class, 'index'])->name('checkout.index');
 Route::post('/checkout', [CheckoutController::class, 'store'])->name('checkout.store');
 Route::post('/checkout/shipping-rate', [CheckoutController::class, 'getShippingRate'])->name('checkout.shipping-rate');
+Route::post('/checkout/coupon', [CheckoutController::class, 'applyCoupon'])->middleware('throttle:15,1')->name('checkout.coupon.apply');
+Route::delete('/checkout/coupon', [CheckoutController::class, 'removeCoupon'])->name('checkout.coupon.remove');
 Route::get('/checkout/success/{order}', [CheckoutController::class, 'success'])->name('checkout.success');
 // Email previews show real customer data, so admins only
 Route::middleware(['auth', 'admin'])->group(function () {
@@ -85,6 +88,13 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::resource('banners', BannerController::class);
         Route::resource('reviews', AdminReviewController::class);
         Route::patch('reviews/{review}/toggle-status', [AdminReviewController::class, 'toggleStatus'])->name('reviews.toggle-status');
+        Route::get('coupons', [CouponController::class, 'index'])->name('coupons.index');
+        Route::get('coupons/create', [CouponController::class, 'create'])->name('coupons.create');
+        Route::post('coupons', [CouponController::class, 'store'])->name('coupons.store');
+        Route::get('coupons/{batch}', [CouponController::class, 'show'])->name('coupons.show');
+        Route::get('coupons/{batch}/download', [CouponController::class, 'download'])->name('coupons.download');
+        Route::patch('coupons/{batch}/toggle', [CouponController::class, 'toggle'])->name('coupons.toggle');
+        Route::delete('coupons/{batch}', [CouponController::class, 'destroy'])->name('coupons.destroy');
         Route::resource('shipping-rates', ShippingRateController::class);
         Route::patch('shipping-rates/{shipping_rate}/toggle-status', [ShippingRateController::class, 'toggleStatus'])->name('shipping-rates.toggle-status');
         Route::post('shipping-rates/{shipping_rate}/set-default', [ShippingRateController::class, 'setDefault'])->name('shipping-rates.set-default');

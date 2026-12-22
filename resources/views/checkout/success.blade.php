@@ -61,6 +61,12 @@
                                     <span class="text-gray-600">Subtotal</span>
                                     <span class="font-medium text-gray-900">Rs. {{ number_format($order->subtotal) }}</span>
                                 </div>
+                                @if($order->discount_amount > 0)
+                                <div class="flex justify-between mb-2">
+                                    <span class="text-gray-600">Promo code ({{ $order->coupon_code }})</span>
+                                    <span class="font-medium text-emerald-700">- Rs. {{ number_format($order->discount_amount) }}</span>
+                                </div>
+                                @endif
                                 <div class="flex justify-between mb-2">
                                     <span class="text-gray-600">Shipping</span>
                                     <span class="font-medium text-gray-900">Rs. {{ number_format($order->shipping_cost) }}</span>

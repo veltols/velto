@@ -3,7 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Models\Cart;
+use App\Models\Coupon;
+use App\Services\CouponService;
 use App\Models\Order;
+use App\Models\ProductVariant;
 use App\Models\OrderItem;
 use App\Models\ShippingRate;
 use Illuminate\Http\Request;
@@ -41,6 +44,10 @@ class CheckoutController extends Controller
             return redirect()->route('cart.index');
         }
 
+        if ($soldOut = $this->soldOutItem($cartItems)) {
+            return redirect()->route('cart.index')->with('error', $soldOut . ' is sold out. Please remove it from your cart to continue.');
+        }
+
         $subtotal = $cartItems->sum(function ($item) {
             $price = $item->variant ? $item->variant->final_price : $item->product->price;
             return $price * $item->quantity;
@@ -49,9 +56,12 @@ class CheckoutController extends Controller
         $userCity = auth()->user() ? auth()->user()->city : null;
         $shippingData = ShippingRate::resolveRate($userCity, (float)$subtotal);
         $shipping = (float)$shippingData['cost'];
-        $total = $subtotal + $shipping;
+        $applied = CouponService::sessionDiscount((float)$subtotal);
+        $couponCode = $applied['code'];
+        $discount = $applied['discount'];
+        $total = $subtotal - $discount + $shipping;
 
-        return view('checkout.index', compact('cartItems', 'subtotal', 'shipping', 'total', 'shippingData'));
+        return view('checkout.index', compact('cartItems', 'subtotal', 'shipping', 'total', 'shippingData', 'couponCode', 'discount'));
     }
 
     public function store(Request $request)
@@ -138,6 +148,10 @@ class CheckoutController extends Controller
             return redirect()->route('cart.index')->with('error', 'Cart is empty');
         }
 
+        if ($soldOut = $this->soldOutItem($cartItems)) {
+            return redirect()->route('cart.index')->with('error', $soldOut . ' is sold out. Please remove it from your cart to continue.');
+        }
+
         $subtotal = $cartItems->sum(function ($item) {
             $price = $item->variant ? $item->variant->final_price : $item->product->price;
             return $price * $item->quantity;
@@ -146,9 +160,37 @@ class CheckoutController extends Controller
         // Determine shipping cost dynamically based on city and subtotal from configured Shipping Rates
         $resolvedShipping = ShippingRate::resolveRate($validated['city'], (float)$subtotal);
         $shippingCost = (float)$resolvedShipping['cost']; 
+
+        $applied = CouponService::sessionDiscount((float)$subtotal);
+        $couponCode = $applied['code'];
+        $discount = $applied['discount'];
+
+        // "Once per customer" codes: the phone number is only known now, so it is checked here
+        if ($couponCode) {
+            $phoneCheck = CouponService::check($couponCode, (float)$subtotal, $validated['phone']);
+            if (!$phoneCheck['ok']) {
+                Session::forget(CouponService::SESSION_KEY);
+                return redirect()->route('checkout.index')->withInput()->with('error', $phoneCheck['message'] . ' The code was removed from your order. Please check the total and place the order again.');
+            }
+        }
         
         try {
             DB::beginTransaction();
+
+            // Take the promo code for this order. The single UPDATE only succeeds for one buyer,
+            // so a code can never be used twice, even by two people at the same moment.
+            $coupon = null;
+            if ($couponCode) {
+                $coupon = Coupon::where('code', $couponCode)->lockForUpdate()->first();
+                if ($coupon) {
+                    $coupon->load('batch');
+                }
+                if (!$coupon || $coupon->isExhausted()) {
+                    DB::rollBack();
+                    Session::forget(CouponService::SESSION_KEY);
+                    return redirect()->route('checkout.index')->with('error', 'Your promo code is no longer available. Please check the total and place the order again.');
+                }
+            }
 
             $order = Order::create([
                 'user_id' => $userId,
@@ -161,13 +203,29 @@ class CheckoutController extends Controller
                 'postal_code' => $validated['postal_code'] ?? null,
                 'subtotal' => $subtotal,
                 'shipping_cost' => $shippingCost,
-                'total' => $subtotal + $shippingCost,
+                'coupon_code' => $couponCode,
+                'discount_amount' => $discount,
+                'total' => $subtotal - $discount + $shippingCost,
                 'status' => 'pending',
                 'payment_method' => 'cod',
                 'payment_status' => 'pending',
             ]);
 
+            if ($coupon) {
+                $coupon->update(['uses_count' => $coupon->uses_count + 1, 'used_at' => now(), 'order_id' => $order->id]);
+                Session::forget(CouponService::SESSION_KEY);
+            }
+
             foreach ($cartItems as $item) {
+                // Last pair taken by someone else a moment ago? Look at the live stock, locked.
+                if ($item->variant && !$item->product->allowsPreorder()) {
+                    $live = ProductVariant::whereKey($item->product_variant_id)->lockForUpdate()->first();
+                    if (!$live || (int) $live->stock_quantity < $item->quantity) {
+                        DB::rollBack();
+                        return redirect()->route('cart.index')->with('error', $item->product->name . ' (size ' . $item->variant->size . ') just sold out. Please update your cart.');
+                    }
+                }
+
                 $price = $item->variant ? $item->variant->final_price : $item->product->price;
                 
                 OrderItem::create([
@@ -241,6 +299,77 @@ class CheckoutController extends Controller
         return view('checkout.success', compact('order'));
     }
 
+    /** Name of the first cart item that can no longer be bought (product without pre-order and no stock). */
+    private function soldOutItem($cartItems): ?string
+    {
+        foreach ($cartItems as $item) {
+            if ($item->variant && !$item->product->allowsPreorder() && (int) $item->variant->stock_quantity < $item->quantity) {
+                return $item->product->name . ' (size ' . $item->variant->size . ')';
+            }
+        }
+        return null;
+    }
+
+    private function cartSubtotal(): float
+    {
+        $userId = auth()->id();
+        $sessionId = $this->getSessionId();
+
+        $items = Cart::with(['product', 'variant'])
+            ->where(function ($query) use ($sessionId, $userId) {
+                $query->where('session_id', $sessionId);
+                if ($userId) {
+                    $query->orWhere('user_id', $userId);
+                }
+            })
+            ->get();
+
+        return (float) $items->sum(function ($item) {
+            $price = $item->variant ? $item->variant->final_price : $item->product->price;
+            return $price * $item->quantity;
+        });
+    }
+
+    /** Apply a promo code to this visitor's checkout (AJAX). */
+    public function applyCoupon(Request $request)
+    {
+        $request->validate(['code' => 'required|string|max:50']);
+
+        $subtotal = $this->cartSubtotal();
+        $result = CouponService::check($request->input('code'), $subtotal, $request->input('phone'));
+
+        if (!$result['ok']) {
+            return response()->json(['success' => false, 'message' => $result['message']], 422);
+        }
+
+        Session::put(CouponService::SESSION_KEY, $result['coupon']->code);
+
+        return response()->json(['success' => true, 'message' => $result['message']] + $this->couponTotals($subtotal, $request->input('city')));
+    }
+
+    public function removeCoupon(Request $request)
+    {
+        Session::forget(CouponService::SESSION_KEY);
+
+        return response()->json(['success' => true] + $this->couponTotals($this->cartSubtotal(), $request->input('city')));
+    }
+
+    private function couponTotals(float $subtotal, ?string $city): array
+    {
+        $shippingData = ShippingRate::resolveRate($city ?: (auth()->user()->city ?? null), $subtotal);
+        $shipping = (float) $shippingData['cost'];
+        $applied = CouponService::sessionDiscount($subtotal);
+        $total = $subtotal - $applied['discount'] + $shipping;
+
+        return [
+            'code' => $applied['code'],
+            'discount' => $applied['discount'],
+            'formatted_discount' => 'Rs. ' . number_format($applied['discount']),
+            'formatted_cost' => $shipping <= 0 ? 'FREE' : 'Rs. ' . number_format($shipping),
+            'formatted_total' => 'Rs. ' . number_format($total),
+        ];
+    }
+
     /**
      * Get dynamic shipping rate via AJAX based on city and subtotal.
      */
@@ -251,7 +380,8 @@ class CheckoutController extends Controller
 
         $resolved = ShippingRate::resolveRate($city, $subtotal);
         $cost = (float) $resolved['cost'];
-        $total = $subtotal + $cost;
+        $discount = CouponService::sessionDiscount($subtotal)['discount'];
+        $total = $subtotal - $discount + $cost;
 
         return response()->json([
             'success' => true,

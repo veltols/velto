@@ -296,6 +296,12 @@
                     <td>Subtotal</td>
                     <td class="amount">PKR {{ number_format($order->subtotal) }}</td>
                 </tr>
+                @if($order->discount_amount > 0)
+                <tr>
+                    <td>Promo code ({{ $order->coupon_code }})</td>
+                    <td class="amount">- PKR {{ number_format($order->discount_amount) }}</td>
+                </tr>
+                @endif
                 <tr>
                     <td>Delivery Charges</td>
                     <td class="amount">

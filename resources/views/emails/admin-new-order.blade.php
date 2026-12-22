@@ -298,6 +298,12 @@
                 </tbody>
             </table>
 
+            @if($order->discount_amount > 0)
+                <p style="margin:14px 0 0; font-size:13px; color:#047857; font-weight:700;">
+                    Promo code {{ $order->coupon_code }}: - PKR {{ number_format($order->discount_amount) }}
+                </p>
+            @endif
+
             <!-- Total Bar -->
             <table width="100%" bgcolor="#09090b" cellpadding="14" cellspacing="0" style="border-radius:4px; margin-top:16px;">
                 <tr>

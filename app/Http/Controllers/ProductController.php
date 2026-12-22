@@ -116,6 +116,7 @@ class ProductController extends Controller
                 'description' => $product->description,
                 'base_price' => (float)$product->base_price,
                 'sale_price' => $product->sale_price ? (float)$product->sale_price : null,
+                'allow_preorder' => $product->allowsPreorder(),
                 'is_on_sale' => $product->isOnSale(),
                 'discount_percent' => $product->discountPercentage(),
                 'show_url' => route('product.show', $product->slug),

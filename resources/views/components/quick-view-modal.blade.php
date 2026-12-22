@@ -131,14 +131,20 @@
                                 <template x-for="variant in availableSizes" :key="variant.id">
                                     <button 
                                         type="button" 
-                                        @click="selectedVariant = variant"
+                                        @click="if (!isSoldOut(variant)) selectedVariant = variant"
+                                        :disabled="isSoldOut(variant)"
                                         class="min-w-[44px] h-10 px-2.5 flex flex-col items-center justify-center border text-xs font-bold transition-all relative"
-                                        :class="selectedVariant && selectedVariant.id === variant.id 
-                                            ? 'bg-black text-white border-black shadow-xs' 
-                                            : (variant.stock_quantity <= 0 ? 'border-amber-200 bg-amber-50/40 text-stone-800 hover:border-black' : 'border-gray-300 text-gray-800 hover:border-black bg-white')"
+                                        :class="isSoldOut(variant)
+                                            ? 'border-gray-200 bg-gray-100 text-gray-400 cursor-not-allowed'
+                                            : (selectedVariant && selectedVariant.id === variant.id 
+                                                ? 'bg-black text-white border-black shadow-xs' 
+                                                : (variant.stock_quantity <= 0 ? 'border-amber-200 bg-amber-50/40 text-stone-800 hover:border-black' : 'border-gray-300 text-gray-800 hover:border-black bg-white'))"
                                     >
-                                        <span x-text="variant.size"></span>
-                                        <template x-if="variant.stock_quantity <= 0">
+                                        <span :class="isSoldOut(variant) ? 'line-through' : ''" x-text="variant.size"></span>
+                                        <template x-if="isSoldOut(variant)">
+                                            <span class="text-[8px] font-semibold tracking-wider uppercase -mt-0.5 text-gray-400">Sold out</span>
+                                        </template>
+                                        <template x-if="variant.stock_quantity <= 0 && !isSoldOut(variant)">
                                             <span class="text-[8px] font-semibold tracking-wider uppercase -mt-0.5"
                                                   :class="selectedVariant && selectedVariant.id === variant.id ? 'text-amber-300' : 'text-amber-700'">
                                                 Pre-Order
@@ -203,10 +209,10 @@
                             <button 
                                 type="button" 
                                 @click="addToCartFromModal()"
-                                :disabled="adding"
+                                :disabled="adding || allSoldOut"
                                 class="flex-1 bg-black text-white h-11 px-6 text-xs sm:text-sm font-black uppercase tracking-[0.15em] hover:bg-neutral-800 disabled:opacity-50 disabled:cursor-not-allowed transition flex items-center justify-center gap-2"
                             >
-                                <span x-text="adding ? 'ADDING...' : (isPreOrder ? 'ADD TO CART (PRE-ORDER)' : 'ADD TO CART')"></span>
+                                <span x-text="adding ? 'ADDING...' : (allSoldOut ? 'SOLD OUT' : (isPreOrder ? 'ADD TO CART (PRE-ORDER)' : 'ADD TO CART'))"></span>
                             </button>
                         </div>
 
@@ -262,7 +268,7 @@
                         if (this.uniqueColors.length > 0) {
                             this.selectColor(this.uniqueColors[0]);
                         } else if (this.product.variants && this.product.variants.length > 0) {
-                            if (this.product.variants.length === 1) this.selectedVariant = this.product.variants[0];
+                            if (this.product.variants.length === 1 && !this.isSoldOut(this.product.variants[0])) this.selectedVariant = this.product.variants[0];
                         }
                     }
                     this.isLoading = false;
@@ -300,6 +306,15 @@
                 return this.product.sale_price || this.product.base_price;
             },
 
+            isSoldOut(variant) {
+                return !!variant && this.product && this.product.allow_preorder === false && parseInt(variant.stock_quantity) <= 0;
+            },
+
+            get allSoldOut() {
+                const sizes = this.availableSizes;
+                return sizes.length > 0 && sizes.every(v => this.isSoldOut(v));
+            },
+
             get isPreOrder() {
                 if (!this.selectedVariant) return false;
                 return this.selectedVariant.stock_quantity <= 0;
@@ -321,7 +336,7 @@
                 const previousSize = this.selectedVariant ? this.selectedVariant.size : null;
                 this.selectedColor = color;
                 const sizes = this.product.variants.filter(v => v.color === color);
-                this.selectedVariant = sizes.find(v => v.size === previousSize) || (sizes.length === 1 ? sizes[0] : null);
+                this.selectedVariant = sizes.find(v => v.size === previousSize && !this.isSoldOut(v)) || (sizes.length === 1 && !this.isSoldOut(sizes[0]) ? sizes[0] : null);
 
                 if (this.product && this.product.images && color) {
                     const match = this.product.images.find(img => img.color && img.color.toLowerCase().trim() === color.toLowerCase().trim());
@@ -367,6 +382,10 @@
             },
 
             addToCartFromModal() {
+                if (this.allSoldOut || this.isSoldOut(this.selectedVariant)) {
+                    showNotification('Sorry, this size is sold out.', 'error');
+                    return;
+                }
                 if (!this.canAddToCart) {
                     showNotification('Please select a size', 'error');
                     return;

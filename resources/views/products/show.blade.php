@@ -39,7 +39,7 @@
                     'price' => (string) ($product->sale_price ?? $product->base_price),
                     'itemCondition' => 'https://schema.org/NewCondition',
                     // Sizes with no stock are sold as made to order
-                    'availability' => $inStock ? 'https://schema.org/InStock' : 'https://schema.org/BackOrder',
+                    'availability' => $inStock ? 'https://schema.org/InStock' : ($product->allowsPreorder() ? 'https://schema.org/BackOrder' : 'https://schema.org/OutOfStock'),
                     'shippingDetails' => [
                         '@type' => 'OfferShippingDetails',
                         'shippingRate' => ['@type' => 'MonetaryAmount', 'value' => $shippingCost, 'currency' => 'PKR'],
@@ -365,14 +365,18 @@
                             <div class="grid grid-cols-3 gap-2.5 sm:gap-3">
                                 <template x-for="variant in availableSizes" :key="variant.id">
                                     <button type="button" 
-                                            @click="selectedVariant = variant"
+                                            @click="if (!isSoldOut(variant)) selectedVariant = variant"
+                                            :disabled="isSoldOut(variant)"
+                                            :aria-label="isSoldOut(variant) ? formatSizeLabel(variant.size) + ' sold out' : null"
                                             class="group relative flex flex-col items-center justify-center py-3 px-2 border rounded-md text-xs transition-all duration-150 focus:outline-none select-none min-h-[58px]"
-                                            :class="selectedVariant && selectedVariant.id === variant.id 
-                                                ? 'border-black bg-black text-white shadow-sm ring-1 ring-black' 
-                                                : 'border-gray-200 text-gray-800 hover:border-gray-400 bg-gray-50/70 hover:bg-gray-100/70'">
+                                            :class="isSoldOut(variant)
+                                                ? 'border-gray-200 bg-gray-100 text-gray-400 cursor-not-allowed opacity-70'
+                                                : (selectedVariant && selectedVariant.id === variant.id 
+                                                    ? 'border-black bg-black text-white shadow-sm ring-1 ring-black' 
+                                                    : 'border-gray-200 text-gray-800 hover:border-gray-400 bg-gray-50/70 hover:bg-gray-100/70')">
                                         <!-- Dual Size Label: PK X | EU Y -->
                                         <span class="font-bold tracking-wide text-xs sm:text-[13px]" 
-                                              :class="selectedVariant && selectedVariant.id === variant.id ? 'text-white' : 'text-gray-900'"
+                                              :class="isSoldOut(variant) ? 'text-gray-400 line-through' : (selectedVariant && selectedVariant.id === variant.id ? 'text-white' : 'text-gray-900')"
                                               x-text="formatSizeLabel(variant.size)"></span>
 
                                         <!-- Subtext: PRE-ORDER or status -->
@@ -383,6 +387,12 @@
                                         </template>
                                     </button>
                                 </template>
+                            </div>
+
+                            <!-- Sold Out Notice -->
+                            <div x-show="allSoldOut" style="display:none;margin-top:14px;padding:14px 16px;border-radius:8px;background:#fef2f2;border:1px solid #fecaca;color:#7f1d1d;font-size:12px;line-height:1.6;">
+                                <strong style="text-transform:uppercase;letter-spacing:.06em;">Sold out</strong><br>
+                                Every size of this pair is sold out right now. Please message us on WhatsApp and we will tell you when it is back.
                             </div>
 
                             <!-- Pre-Order Notice Banner -->
@@ -433,18 +443,18 @@
                             <div id="main-action-buttons" class="grid grid-cols-3 gap-2 sm:gap-2.5 w-full">
                                 <!-- Add to Bag -->
                                 <button type="submit" 
-                                        :disabled="loading || buyLoading"
+                                        :disabled="loading || buyLoading || allSoldOut"
                                         class="bg-white border-2 border-black text-black h-11 sm:h-12 px-2 sm:px-3 text-[11px] sm:text-xs font-bold uppercase tracking-wider hover:bg-black hover:text-white disabled:opacity-40 disabled:cursor-not-allowed transition-all duration-200 flex items-center justify-center gap-1.5 rounded-md shadow-xs active:scale-[0.98]">
                                     <svg x-show="!loading" class="w-3.5 h-3.5 sm:w-4 sm:h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
-                                    <span style="display:flex;flex-direction:column;line-height:1.15;min-width:0;"><span x-text="loading ? 'Adding...' : 'Add to Cart'"></span><span x-show="isPreOrder && !loading" style="font-size:9px;font-weight:600;">(Pre-order)</span></span>
+                                    <span style="display:flex;flex-direction:column;line-height:1.15;min-width:0;"><span x-text="loading ? 'Adding...' : (allSoldOut ? 'Sold Out' : 'Add to Cart')"></span><span x-show="isPreOrder && !loading" style="font-size:9px;font-weight:600;">(Pre-order)</span></span>
                                 </button>
 
                                 <!-- Buy Now Button -->
                                 <button type="button" 
                                         @click="buyNow()"
-                                        :disabled="loading || buyLoading"
+                                        :disabled="loading || buyLoading || allSoldOut"
                                         class="bg-black border-2 border-black text-white h-11 sm:h-12 px-2 sm:px-3 text-[11px] sm:text-xs font-bold uppercase tracking-wider hover:bg-neutral-800 disabled:opacity-40 disabled:cursor-not-allowed transition-all duration-200 flex items-center justify-center gap-1.5 rounded-md shadow-sm active:scale-[0.98]">
-                                    <span style="display:flex;flex-direction:column;line-height:1.15;min-width:0;"><span x-text="buyLoading ? 'Redirecting...' : 'Buy Now'"></span><span x-show="isPreOrder && !buyLoading" style="font-size:9px;font-weight:600;">(Pre-order)</span></span>
+                                    <span style="display:flex;flex-direction:column;line-height:1.15;min-width:0;"><span x-text="buyLoading ? 'Redirecting...' : (allSoldOut ? 'Sold Out' : 'Buy Now')"></span><span x-show="isPreOrder && !buyLoading" style="font-size:9px;font-weight:600;">(Pre-order)</span></span>
                                     <svg x-show="!buyLoading" class="w-3.5 h-3.5 sm:w-4 sm:h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
                                     </svg>
@@ -1022,20 +1032,20 @@
                 <!-- Add to Bag / Cart -->
                 <button type="button" 
                         @click="addToBag()"
-                        :disabled="loading || buyLoading"
+                        :disabled="loading || buyLoading || allSoldOut"
                         class="bg-white border-2 border-black text-black h-11 px-1.5 text-[11px] font-bold uppercase tracking-wider hover:bg-black hover:text-white disabled:opacity-40 disabled:cursor-not-allowed transition-all duration-200 flex items-center justify-center gap-1 rounded-md shadow-xs active:scale-[0.98]">
                     <svg x-show="!loading" class="w-3.5 h-3.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/>
                     </svg>
-                    <span style="display:flex;flex-direction:column;line-height:1.15;min-width:0;"><span x-text="loading ? 'Adding...' : 'Add to Cart'"></span><span x-show="isPreOrder && !loading" style="font-size:9px;font-weight:600;">(Pre-order)</span></span>
+                    <span style="display:flex;flex-direction:column;line-height:1.15;min-width:0;"><span x-text="loading ? 'Adding...' : (allSoldOut ? 'Sold Out' : 'Add to Cart')"></span><span x-show="isPreOrder && !loading" style="font-size:9px;font-weight:600;">(Pre-order)</span></span>
                 </button>
 
                 <!-- Buy Now Button -->
                 <button type="button" 
                         @click="buyNow()"
-                        :disabled="loading || buyLoading"
+                        :disabled="loading || buyLoading || allSoldOut"
                         class="bg-black border-2 border-black text-white h-11 px-1.5 text-[11px] font-bold uppercase tracking-wider hover:bg-neutral-800 disabled:opacity-40 disabled:cursor-not-allowed transition-all duration-200 flex items-center justify-center gap-1 rounded-md shadow-sm active:scale-[0.98]">
-                    <span style="display:flex;flex-direction:column;line-height:1.15;min-width:0;"><span x-text="buyLoading ? 'Redirecting...' : 'Buy Now'"></span><span x-show="isPreOrder && !buyLoading" style="font-size:9px;font-weight:600;">(Pre-order)</span></span>
+                    <span style="display:flex;flex-direction:column;line-height:1.15;min-width:0;"><span x-text="buyLoading ? 'Redirecting...' : (allSoldOut ? 'Sold Out' : 'Buy Now')"></span><span x-show="isPreOrder && !buyLoading" style="font-size:9px;font-weight:600;">(Pre-order)</span></span>
                     <svg x-show="!buyLoading" class="w-3.5 h-3.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
                     </svg>
@@ -1219,7 +1229,7 @@
                     } else if (this.variants && this.variants.length > 0) {
                         this.selectedColor = this.variants[0].color || null;
                         // Only pick a size when there is just one to pick
-                        if (this.availableSizes.length === 1) this.selectedVariant = this.availableSizes[0];
+                        if (this.availableSizes.length === 1 && !this.isSoldOut(this.availableSizes[0])) this.selectedVariant = this.availableSizes[0];
                         this.initSwipers();
                     } else {
                         this.initSwipers();
@@ -1328,7 +1338,7 @@
                     this.$nextTick(() => {
                         // The customer chooses the size; keep their choice when they switch colour
                         const sizes = this.availableSizes;
-                        this.selectedVariant = sizes.find(v => v.size === previousSize) || (sizes.length === 1 ? sizes[0] : null);
+                        this.selectedVariant = sizes.find(v => v.size === previousSize && !this.isSoldOut(v)) || (sizes.length === 1 && !this.isSoldOut(sizes[0]) ? sizes[0] : null);
                         this.initSwipers();
                     });
                 },
@@ -1351,8 +1361,19 @@
                     return str;
                 },
 
+                // Pre-orders switched off by the admin: a size with no stock cannot be bought
+                isSoldOut(variant) {
+                    return !!variant && this.product.allow_preorder === false && parseInt(variant.stock_quantity) <= 0;
+                },
+
+                get allSoldOut() {
+                    const sizes = this.availableSizes;
+                    return sizes.length > 0 && sizes.every(v => this.isSoldOut(v));
+                },
+
                 getVariantStatus(variant) {
                     if (!variant) return '';
+                    if (this.isSoldOut(variant)) return 'SOLD OUT';
                     if (variant.stock_quantity <= 0 || variant.is_preorder) {
                         return 'PRE-ORDER';
                     }
@@ -1467,6 +1488,10 @@
                 },
 
                 addToBag() {
+                    if (this.allSoldOut || this.isSoldOut(this.selectedVariant)) {
+                        showNotification('Sorry, this size is sold out.', 'error');
+                        return;
+                    }
                     if (!this.canAddToCart) {
                          showNotification('Please select a size', 'error');
                          document.getElementById('size-selector-section')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -1485,6 +1510,10 @@
                 },
 
                 buyNow() {
+                    if (this.allSoldOut || this.isSoldOut(this.selectedVariant)) {
+                        showNotification('Sorry, this size is sold out.', 'error');
+                        return;
+                    }
                     if (!this.canAddToCart) {
                          showNotification('Please select a size', 'error');
                          document.getElementById('size-selector-section')?.scrollIntoView({ behavior: 'smooth', block: 'center' });

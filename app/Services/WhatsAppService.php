@@ -74,6 +74,9 @@ class WhatsAppService
         $message .= "\n";
         
         $message .= "*Subtotal:* Rs. " . number_format($order->subtotal, 2) . "\n";
+        if ($order->discount_amount > 0) {
+            $message .= "*Promo Code:* " . $order->coupon_code . " (- Rs. " . number_format($order->discount_amount, 2) . ")\n";
+        }
         $message .= "*Shipping Cost:* Rs. " . number_format($order->shipping_cost, 2) . "\n";
         $message .= "*Total:* Rs. " . number_format($order->total, 2) . "\n";
         $message .= "*Payment Method:* " . strtoupper($order->payment_method) . "\n";

@@ -21,14 +21,22 @@ class Product extends Model
         'sku',
         'is_featured',
         'is_active',
+        'allow_preorder',
     ];
 
     protected $casts = [
         'is_featured' => 'boolean',
         'is_active' => 'boolean',
+        'allow_preorder' => 'boolean',
         'base_price' => 'decimal:2',
         'sale_price' => 'decimal:2',
     ];
+
+    /** False only when the admin switched pre-orders off for this product. */
+    public function allowsPreorder(): bool
+    {
+        return $this->allow_preorder !== false;
+    }
 
     public function category()
     {

@@ -70,6 +70,7 @@ class ProductController extends Controller
                 'sku' => $validated['sku'],
                 'is_featured' => $request->has('is_featured'),
                 'is_active' => $request->has('is_active'),
+                'allow_preorder' => $request->boolean('allow_preorder'),
             ]);
 
             // Handle Images
@@ -168,6 +169,7 @@ class ProductController extends Controller
             $product->sku = $validated['sku'];
             $product->is_featured = $request->boolean('is_featured');
             $product->is_active = $request->boolean('is_active');
+            $product->allow_preorder = $request->boolean('allow_preorder');
 
             // Force slug regeneration ONLY if name changed
             if ($product->isDirty('name')) {

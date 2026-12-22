@@ -65,7 +65,8 @@
     <div class="bg-gray-50 py-12">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <h1 class="text-3xl font-serif font-bold text-gray-900 mb-8 text-center">Checkout</h1>
-            
+            <x-flash-error />
+
             <form action="{{ route('checkout.store') }}" method="POST" id="checkout-form" novalidate class="lg:grid lg:grid-cols-2 lg:gap-x-12 xl:gap-x-16">
                 @csrf
                 
@@ -251,10 +252,27 @@
                                 @endforeach
                             </ul>
 
+                            <div class="border-t border-gray-200 pt-5 lg:pt-6 mt-4 lg:mt-6">
+                                <label for="promo-code-input" class="block text-sm font-medium text-gray-700 mb-1.5">Promo code</label>
+                                <div id="promo-form" class="{{ $couponCode ? 'hidden' : 'flex' }} gap-2">
+                                    <input type="text" id="promo-code-input" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Enter your code" class="flex-1 min-w-0 border-gray-300 rounded-md shadow-sm focus:ring-black focus:border-black sm:text-sm uppercase placeholder:normal-case">
+                                    <button type="button" id="promo-apply-btn" class="px-4 py-2 bg-black text-white text-sm font-semibold rounded-md hover:bg-gray-800 disabled:opacity-60">Apply</button>
+                                </div>
+                                <div id="promo-applied" class="{{ $couponCode ? 'flex' : 'hidden' }} items-center justify-between bg-emerald-50 border border-emerald-200 rounded-md px-3 py-2">
+                                    <span class="text-sm text-emerald-800">Code <strong id="promo-applied-code">{{ $couponCode }}</strong> applied</span>
+                                    <button type="button" id="promo-remove-btn" class="text-xs font-semibold text-gray-600 underline hover:text-black">Remove</button>
+                                </div>
+                                <p id="promo-message" class="text-xs mt-1.5 hidden"></p>
+                            </div>
+
                             <div class="border-t border-gray-200 pt-5 lg:pt-6 mt-4 lg:mt-6 space-y-3">
                                 <div class="flex items-center justify-between">
                                     <dt class="text-sm text-gray-600">Subtotal</dt>
                                     <dd class="text-sm font-medium text-gray-900">Rs. {{ number_format($subtotal) }}</dd>
+                                </div>
+                                <div id="discount-row" class="{{ $discount > 0 ? 'flex' : 'hidden' }} items-center justify-between">
+                                    <dt class="text-sm text-emerald-700">Promo discount</dt>
+                                    <dd class="text-sm font-medium text-emerald-700">- <span id="discount-display">Rs. {{ number_format($discount) }}</span></dd>
                                 </div>
                                 <div class="flex items-center justify-between">
                                     <dt class="text-sm text-gray-600 flex flex-col">
@@ -707,6 +725,69 @@
                 });
             }
 
+            // Promo code: apply / remove
+            (function () {
+                const input = document.getElementById('promo-code-input');
+                const applyBtn = document.getElementById('promo-apply-btn');
+                const removeBtn = document.getElementById('promo-remove-btn');
+                const formBox = document.getElementById('promo-form');
+                const appliedBox = document.getElementById('promo-applied');
+                const appliedCode = document.getElementById('promo-applied-code');
+                const msg = document.getElementById('promo-message');
+                if (!input || !applyBtn) return;
+
+                function showMessage(text, ok) {
+                    msg.textContent = text;
+                    msg.className = 'text-xs mt-1.5 ' + (ok ? 'text-emerald-700' : 'text-red-600 font-medium');
+                }
+
+                function showTotals(data) {
+                    const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+                    set('total-display', data.formatted_total);
+                    set('submit-total', data.formatted_total);
+                    set('mobile-summary-total', data.formatted_total);
+                    set('shipping-display', data.formatted_cost);
+                    set('discount-display', data.formatted_discount);
+                    const row = document.getElementById('discount-row');
+                    if (row) { row.classList.toggle('hidden', !(data.discount > 0)); row.classList.toggle('flex', data.discount > 0); }
+                    const applied = !!data.code;
+                    formBox.classList.toggle('hidden', applied); formBox.classList.toggle('flex', !applied);
+                    appliedBox.classList.toggle('hidden', !applied); appliedBox.classList.toggle('flex', applied);
+                    if (applied) appliedCode.textContent = data.code;
+                }
+
+                function send(method, url, payload) {
+                    const cityEl = document.getElementById('city');
+                    const phoneEl = document.getElementById('phone');
+                    return fetch(url, {
+                        method: method,
+                        headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': '{{ csrf_token() }}', 'Accept': 'application/json' },
+                        body: JSON.stringify(Object.assign({ city: cityEl ? cityEl.value.trim() : '', phone: phoneEl ? phoneEl.value.trim() : '' }, payload || {}))
+                    }).then(r => r.json().then(j => ({ ok: r.ok, data: j })));
+                }
+
+                function apply() {
+                    const code = input.value.trim();
+                    if (!code) { showMessage('Please enter a promo code.', false); return; }
+                    applyBtn.disabled = true;
+                    send('POST', '{{ route("checkout.coupon.apply") }}', { code: code })
+                        .then(res => {
+                            if (res.ok && res.data.success) { showTotals(res.data); showMessage('Promo code applied.', true); input.value = ''; }
+                            else { showMessage((res.data && res.data.message) || 'Could not apply this code. Please try again.', false); }
+                        })
+                        .catch(() => showMessage('Could not apply this code. Please try again.', false))
+                        .finally(() => { applyBtn.disabled = false; });
+                }
+
+                applyBtn.addEventListener('click', apply);
+                // Enter in this box must apply the code, not place the order
+                input.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); apply(); } });
+
+                if (removeBtn) removeBtn.addEventListener('click', function () {
+                    send('DELETE', '{{ route("checkout.coupon.remove") }}')
+                        .then(res => { if (res.ok && res.data.success) { showTotals(res.data); msg.className = 'hidden'; } });
+                });
+            })();
             // Real-time Shipping Rate update on City change
             const cityInput = document.getElementById('city');
             let cityDebounceTimer = null;

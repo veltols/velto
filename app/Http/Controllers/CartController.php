@@ -84,9 +84,12 @@ class CartController extends Controller
 
         // Check availability with total quantity
         if ($request->variant_id) {
-            $variant = ProductVariant::find($request->variant_id);
-            if ($variant && $variant->stock_quantity > 0 && $variant->stock_quantity < $newQuantity) {
-                return response()->json(['success' => false, 'message' => 'Not enough stock. You already have ' . ($cartItem ? $cartItem->quantity : 0) . ' in cart.'], 422);
+            $variant = ProductVariant::with('product')->find($request->variant_id);
+            if ($variant && !$variant->canBeOrdered($newQuantity)) {
+                $message = $variant->stock_quantity > 0
+                    ? 'Not enough stock. You already have ' . ($cartItem ? $cartItem->quantity : 0) . ' in cart.'
+                    : 'Sorry, this size is sold out.';
+                return response()->json(['success' => false, 'message' => $message], 422);
             }
         } else {
              // Optional: check simple product stock if needed
@@ -155,9 +158,9 @@ class CartController extends Controller
 
         // Check stock
         if ($cartItem->product_variant_id) {
-            $variant = ProductVariant::find($cartItem->product_variant_id);
-            if ($variant && $variant->stock_quantity > 0 && $variant->stock_quantity < $request->quantity) {
-                 return response()->json(['success' => false, 'message' => 'Stock limit reached.']);
+            $variant = ProductVariant::with('product')->find($cartItem->product_variant_id);
+            if ($variant && !$variant->canBeOrdered((int) $request->quantity)) {
+                 return response()->json(['success' => false, 'message' => $variant->stock_quantity > 0 ? 'Stock limit reached.' : 'Sorry, this size is sold out.']);
             }
         }
 

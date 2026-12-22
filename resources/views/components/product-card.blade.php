@@ -148,10 +148,10 @@
             </div>
         @endif
 
-        {{-- Top Left Badge: Pre-Order --}}
+        {{-- Top Left Badge: Pre-Order or Sold Out --}}
         @if(!$isInStock)
-            <div class="absolute top-0 left-0 bg-gray-900/90 text-white text-[10px] sm:text-xs font-bold px-2.5 py-1 tracking-widest uppercase z-20 pointer-events-none">
-                PRE-ORDER
+            <div class="absolute top-0 left-0 {{ $product->allowsPreorder() ? 'bg-gray-900/90' : 'bg-red-700/95' }} text-white text-[10px] sm:text-xs font-bold px-2.5 py-1 tracking-widest uppercase z-20 pointer-events-none">
+                {{ $product->allowsPreorder() ? 'PRE-ORDER' : 'SOLD OUT' }}
             </div>
         @endif
 

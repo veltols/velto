@@ -72,6 +72,12 @@
                             <td colspan="3" class="px-6 py-3 text-right text-sm font-medium text-gray-500">Subtotal</td>
                             <td class="px-6 py-3 text-right text-sm text-gray-900">Rs. {{ number_format($order->subtotal) }}</td>
                         </tr>
+                        @if($order->discount_amount > 0)
+                        <tr>
+                            <td colspan="3" class="px-6 py-3 text-right text-sm font-medium text-emerald-700">Promo code {{ $order->coupon_code }}</td>
+                            <td class="px-6 py-3 text-right text-sm font-bold text-emerald-700">- Rs. {{ number_format($order->discount_amount) }}</td>
+                        </tr>
+                        @endif
                         <tr>
                             <td colspan="3" class="px-6 py-3 text-right text-sm font-medium text-gray-500">Shipping</td>
                             <td class="px-6 py-3 text-right text-sm text-gray-900">Rs. {{ number_format($order->shipping_cost) }}</td>

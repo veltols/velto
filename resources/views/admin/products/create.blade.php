@@ -54,6 +54,14 @@
                         <label for="is_active" class="ml-2 block text-sm text-gray-900">Active</label>
                     </div>
 
+                    <div class="col-span-2 rounded-md border border-gray-200 bg-gray-50 p-4">
+                        <div class="flex items-center">
+                            <input type="checkbox" name="allow_preorder" id="allow_preorder" value="1" {{ old('allow_preorder', 1) ? 'checked' : '' }} class="h-4 w-4 text-black focus:ring-black border-gray-300 rounded">
+                            <label for="allow_preorder" class="ml-2 block text-sm font-medium text-gray-900">Allow pre-order</label>
+                        </div>
+                        <p class="mt-1.5 ml-6 text-xs text-gray-500">ON: a size with no stock can still be ordered (made in 2 to 4 days). OFF: that size shows SOLD OUT and cannot be bought.</p>
+                    </div>
+
                     <div class="col-span-2">
                         <label for="description" class="block text-sm font-medium text-gray-700">Short Description</label>
                         <textarea name="description" id="description" rows="3" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-black focus:ring-black sm:text-sm @error('description') border-red-500 @enderror">{{ old('description') }}</textarea>

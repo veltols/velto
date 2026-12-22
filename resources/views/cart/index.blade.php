@@ -3,6 +3,8 @@
     <div class="bg-white min-h-screen" x-data="cart()" x-init="initCart()">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
             
+            <x-flash-error />
+
             <!-- Header -->
             <div class="flex items-center justify-between mb-8">
                 <h1 class="text-3xl font-serif font-bold text-gray-900 tracking-tight">Shopping Bag</h1>
