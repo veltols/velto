@@ -305,6 +305,8 @@
                         </div>
                     </div>
 
+                    <x-ad-slot placement="shop" />
+
                     @if($products->count() > 0)
                         <div 
                             class="grid gap-y-6 sm:gap-y-10 transition-all duration-200"

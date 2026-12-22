@@ -917,6 +917,8 @@
                 </div>
             </section>
 
+            <x-ad-slot placement="product" />
+
             <!-- Related Products -->
              @if($relatedProducts->isNotEmpty())
             <section class="mt-24 border-t border-gray-200 pt-16">

@@ -274,6 +274,8 @@
         </div>
     </section>
 
+    <x-ad-slot placement="home" />
+
     <!-- Categories Section -->
     <section class="py-16 sm:py-20 bg-white border-b border-gray-100">
         <div class="max-w-[1920px] mx-auto px-4 sm:px-6 lg:px-12">

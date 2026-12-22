@@ -18,6 +18,8 @@ use App\Http\Controllers\Admin\BannerController;
 use App\Http\Controllers\Admin\ReviewController as AdminReviewController;
 use App\Http\Controllers\Admin\ShippingRateController;
 use App\Http\Controllers\Admin\CouponController;
+use App\Http\Controllers\Admin\AdController as AdminAdController;
+use App\Http\Controllers\AdController;
 /*
 |--------------------------------------------------------------------------
 | Web Routes
@@ -50,6 +52,7 @@ Route::post('/cart', [CartController::class, 'store'])->name('cart.store');
 Route::put('/cart/{id}', [CartController::class, 'update'])->name('cart.update');
 Route::delete('/cart/clear', [CartController::class, 'clear'])->name('cart.clear');
 Route::delete('/cart/{id}', [CartController::class, 'destroy'])->name('cart.destroy');
+Route::get('/ad/{ad}/go', [AdController::class, 'go'])->middleware('throttle:60,1')->name('ad.go');
 Route::get('/checkout', [CheckoutController::class, 'index'])->name('checkout.index');
 Route::post('/checkout', [CheckoutController::class, 'store'])->name('checkout.store');
 Route::post('/checkout/shipping-rate', [CheckoutController::class, 'getShippingRate'])->name('checkout.shipping-rate');
@@ -88,6 +91,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::resource('banners', BannerController::class);
         Route::resource('reviews', AdminReviewController::class);
         Route::patch('reviews/{review}/toggle-status', [AdminReviewController::class, 'toggleStatus'])->name('reviews.toggle-status');
+        Route::resource('ads', AdminAdController::class)->except(['show']);
+        Route::patch('ads/{ad}/toggle', [AdminAdController::class, 'toggle'])->name('ads.toggle');
         Route::get('coupons', [CouponController::class, 'index'])->name('coupons.index');
         Route::get('coupons/create', [CouponController::class, 'create'])->name('coupons.create');
         Route::post('coupons', [CouponController::class, 'store'])->name('coupons.store');
