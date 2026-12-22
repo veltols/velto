@@ -34,6 +34,29 @@
             </div>
         </div>
 
+        <div class="bg-white rounded-lg border border-gray-200 p-5 shadow-sm">
+            <h3 class="text-sm font-bold text-gray-900">Add more codes to this batch</h3>
+            <p class="text-xs text-gray-500 mt-1">The new codes get the same discount and rules as this batch. Codes that already exist are never repeated.</p>
+            <form action="{{ route('admin.coupons.add-codes', $batch) }}" method="POST" class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-4 items-start">
+                @csrf
+                @if($batch->prefix !== 'MANUAL')
+                    <div>
+                        <label for="add_count" class="block text-xs font-semibold text-gray-700">Make random {{ $batch->prefix }}- codes</label>
+                        <input type="number" min="1" max="5000" name="count" id="add_count" value="{{ old('count') }}" placeholder="How many? e.g. 200" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-black focus:ring-black sm:text-sm">
+                        @error('count') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
+                    </div>
+                @endif
+                <div class="{{ $batch->prefix === 'MANUAL' ? 'sm:col-span-2' : '' }}">
+                    <label for="add_manual" class="block text-xs font-semibold text-gray-700">{{ $batch->prefix === 'MANUAL' ? 'Type the new codes' : 'Or type your own codes' }} (one per line)</label>
+                    <textarea name="manual_codes" id="add_manual" rows="3" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-black focus:ring-black sm:text-sm font-mono uppercase">{{ old('manual_codes') }}</textarea>
+                    @error('manual_codes') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
+                    @if($batch->prefix === 'MANUAL') @error('count') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror @endif
+                </div>
+                <div class="sm:col-span-2">
+                    <button type="submit" class="rounded-md bg-black px-4 py-2.5 text-sm font-semibold text-white hover:bg-gray-800">Add codes</button>
+                </div>
+            </form>
+        </div>
         <div class="bg-white rounded-lg border border-gray-200 p-4 shadow-sm">
             <form method="GET" class="flex flex-col sm:flex-row gap-3">
                 <input type="text" name="search" value="{{ request('search') }}" placeholder="Search a code..." class="flex-1 border border-gray-300 rounded-md text-sm py-2 px-3 focus:ring-black focus:border-black uppercase placeholder:normal-case">

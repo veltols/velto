@@ -53,21 +53,10 @@ class CouponController extends Controller
         // Codes typed by hand (one per line or separated by commas) replace the random ones
         $manual = [];
         if (filled($validated['manual_codes'] ?? null)) {
-            $manual = collect(preg_split('/[\s,;]+/', $validated['manual_codes'], -1, PREG_SPLIT_NO_EMPTY))
-                ->map(fn ($c) => Coupon::normalize($c))->unique()->values();
-
-            $bad = $manual->first(fn ($c) => !preg_match('/^[A-Z0-9][A-Z0-9_-]{2,39}$/', $c));
-            if ($bad) {
-                return back()->withInput()->withErrors(['manual_codes' => "\"{$bad}\" is not allowed. Use 3 to 40 letters, numbers, - or _ (no spaces)."]);
+            [$manual, $error] = $this->parseManualCodes($validated['manual_codes']);
+            if ($error) {
+                return back()->withInput()->withErrors(['manual_codes' => $error]);
             }
-            if ($manual->count() > 5000) {
-                return back()->withInput()->withErrors(['manual_codes' => 'Please add at most 5000 codes at a time.']);
-            }
-            $taken = Coupon::whereIn('code', $manual->all())->pluck('code');
-            if ($taken->isNotEmpty()) {
-                return back()->withInput()->withErrors(['manual_codes' => 'Already exist: ' . $taken->take(10)->implode(', ') . ($taken->count() > 10 ? ' ...' : '')]);
-            }
-            $manual = $manual->all();
         }
 
         if ($validated['discount_type'] === 'percent' && $validated['discount_value'] > 100) {
@@ -112,6 +101,59 @@ class CouponController extends Controller
 
         return redirect()->route('admin.coupons.show', $batch)
             ->with('success', $created . ' promo codes created. Download the list and share it with your partner.');
+    }
+
+    /** Add more codes to a batch that already exists (same discount and rules). */
+    public function addCodes(Request $request, CouponBatch $batch)
+    {
+        $validated = $request->validate([
+            'count' => 'nullable|integer|min:1|max:5000',
+            'manual_codes' => 'nullable|string|max:100000',
+        ]);
+
+        if (filled($validated['manual_codes'] ?? null)) {
+            [$codes, $error] = $this->parseManualCodes($validated['manual_codes']);
+            if ($error) {
+                return back()->withInput()->withErrors(['manual_codes' => $error]);
+            }
+            $now = now();
+            Coupon::insert(array_map(fn ($code) => [
+                'coupon_batch_id' => $batch->id, 'code' => $code, 'created_at' => $now, 'updated_at' => $now,
+            ], $codes));
+            $added = count($codes);
+        } elseif (filled($validated['count'] ?? null)) {
+            if ($batch->prefix === 'MANUAL') {
+                return back()->withInput()->withErrors(['count' => 'This batch was made from typed codes, so it has no prefix. Type the new codes in the box instead.']);
+            }
+            $added = (int) $validated['count'];
+            $this->generateCodes($batch, $added);
+        } else {
+            return back()->withInput()->withErrors(['count' => 'Enter how many codes to add, or type the new codes.']);
+        }
+
+        return redirect()->route('admin.coupons.show', $batch)
+            ->with('success', $added . ' new codes added to this batch. Download the CSV to get the full list.');
+    }
+
+    /** @return array{0: array, 1: ?string} the clean codes, or an error message */
+    private function parseManualCodes(string $raw): array
+    {
+        $codes = collect(preg_split('/[\s,;]+/', $raw, -1, PREG_SPLIT_NO_EMPTY))
+            ->map(fn ($c) => Coupon::normalize($c))->unique()->values();
+
+        $bad = $codes->first(fn ($c) => !preg_match('/^[A-Z0-9][A-Z0-9_-]{2,39}$/', $c));
+        if ($bad) {
+            return [[], "\"{$bad}\" is not allowed. Use 3 to 40 letters, numbers, - or _ (no spaces)."];
+        }
+        if ($codes->count() > 5000) {
+            return [[], 'Please add at most 5000 codes at a time.'];
+        }
+        $taken = Coupon::whereIn('code', $codes->all())->pluck('code');
+        if ($taken->isNotEmpty()) {
+            return [[], 'Already exist: ' . $taken->take(10)->implode(', ') . ($taken->count() > 10 ? ' ...' : '')];
+        }
+
+        return [$codes->all(), null];
     }
 
     public function show(Request $request, CouponBatch $batch)
