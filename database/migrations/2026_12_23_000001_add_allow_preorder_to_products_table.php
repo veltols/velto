@@ -10,8 +10,8 @@ return new class extends Migration
     {
         if (!Schema::hasColumn('products', 'allow_preorder')) {
             Schema::table('products', function (Blueprint $table) {
-                // true = a size with no stock can still be ordered (made to order)
-                $table->boolean('allow_preorder')->default(true)->after('is_active');
+                // false = a size with no stock shows SOLD OUT; true = it can still be ordered (made to order)
+                $table->boolean('allow_preorder')->default(false)->after('is_active');
             });
         }
     }
