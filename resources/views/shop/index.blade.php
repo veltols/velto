@@ -92,7 +92,7 @@
                                 @if(request('search')) <input type="hidden" name="search" value="{{ request('search') }}"> @endif
                                 <div class="flex justify-between items-center mb-6">
                                     <h2 class="font-serif text-xl font-bold text-gray-900">Filters</h2>
-                                    @if(request()->anyFilled(['min_price', 'max_price', 'sizes', 'colors', 'sort']))
+                                    @if(request()->anyFilled(['min_price', 'max_price', 'sizes', 'colors', 'sort', 'stock']))
                                         <a href="{{ url()->current() }}" class="text-xs font-bold uppercase tracking-wider text-gray-900 hover:text-black transition underline">Clear All</a>
                                     @endif
                                 </div>
@@ -107,6 +107,7 @@
                                         </ul>
                                     </div>
                                 </div>
+@include("shop._stock-filter")
                                 <div class="mb-8">
                                     <h3 class="text-xs font-bold uppercase tracking-widest text-gray-900 border-b border-gray-100 pb-3 mb-4">Sort By</h3>
                                     <div class="relative">
@@ -172,7 +173,7 @@
                             @if(request('search')) <input type="hidden" name="search" value="{{ request('search') }}"> @endif
                             <div class="flex justify-between items-center mb-6">
                                 <h2 class="font-serif text-xl font-bold text-gray-900">Filters</h2>
-                                @if(request()->anyFilled(['min_price', 'max_price', 'sizes', 'colors', 'sort']))
+                                @if(request()->anyFilled(['min_price', 'max_price', 'sizes', 'colors', 'sort', 'stock']))
                                     <a href="{{ url()->current() }}" class="text-xs font-bold uppercase tracking-wider text-gray-900 hover:text-black transition underline">Clear All</a>
                                 @endif
                             </div>
@@ -189,6 +190,7 @@
                                 </div>
                             </div>
                             <!-- Sort By -->
+@include("shop._stock-filter")
                             <div class="mb-8">
                                 <h3 class="text-xs font-bold uppercase tracking-widest text-gray-900 border-b border-gray-100 pb-3 mb-4">Sort By</h3>
                                 <div class="relative">

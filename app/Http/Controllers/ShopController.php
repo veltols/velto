@@ -114,6 +114,13 @@ class ShopController extends Controller
             $query->whereBetween('base_price', [$request->min_price, $request->max_price]);
         }
 
+        // Availability Filter: in stock = at least one size with stock
+        if ($request->stock === 'in') {
+            $query->whereHas('variants', fn ($q) => $q->where('stock_quantity', '>', 0));
+        } elseif ($request->stock === 'out') {
+            $query->whereDoesntHave('variants', fn ($q) => $q->where('stock_quantity', '>', 0));
+        }
+
         // Sale Filter
         if ($request->has('on_sale')) {
             $query->whereNotNull('sale_price')->where('sale_price', '>', 0);
