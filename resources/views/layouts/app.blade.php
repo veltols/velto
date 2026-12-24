@@ -291,7 +291,46 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
                     <a href="{{ route('home') }}" class="nav-link text-[12px] font-black uppercase tracking-[0.1em] text-gray-900 whitespace-nowrap">HOME</a>
                     <a href="{{ route('shop.index') }}" class="nav-link text-[12px] font-black uppercase tracking-[0.1em] text-gray-900 whitespace-nowrap">SHOP</a>
                     <a href="{{ route('shop.index', ['sort' => 'newest']) }}" class="nav-link text-[12px] font-black uppercase tracking-[0.1em] text-gray-900 whitespace-nowrap">NEW ARRIVAL</a>
+                    @if(!empty($saleMenu))
+                    <div class="relative h-full flex items-center" x-data="{ open: false }" @mouseenter="open = true" @mouseleave="open = false" @keydown.escape="open = false">
+                        <a href="{{ route('shop.index', ['on_sale' => 1]) }}" @focus="open = true" class="nav-link text-[12px] font-black uppercase tracking-[0.1em] whitespace-nowrap hover:opacity-80 transition-opacity inline-flex items-center gap-2" style="color: #7B1B2A;">
+                            SALE
+                            <span class="text-white text-[9px] font-extrabold px-1.5 py-0.5 rounded-sm tracking-widest" style="background-color: #7B1B2A;">UP TO {{ $saleMenu['max_pct'] }}% OFF</span>
+                        </a>
+                        <div x-cloak x-show="open" x-transition.opacity.duration.150ms class="absolute top-full left-0 z-50 w-[760px] bg-white border border-gray-100 shadow-2xl">
+                            <div class="grid grid-cols-12">
+                                <div class="col-span-4 p-6 border-r border-gray-100">
+                                    <p class="text-[11px] font-black uppercase tracking-[0.15em] text-gray-400 mb-4">Shop sale by category</p>
+                                    <ul class="space-y-1">
+                                        <li><a href="{{ route('shop.index', ['on_sale' => 1]) }}" class="flex items-center justify-between py-2 text-sm font-bold text-gray-900 hover:underline">All sale <span class="text-xs text-gray-400 font-normal">{{ $saleMenu['count'] }}</span></a></li>
+                                        @foreach($saleMenu['categories'] as $sc)
+                                            <li><a href="{{ route('shop.category', $sc['slug']) }}?on_sale=1" class="flex items-center justify-between py-2 text-sm text-gray-700 hover:text-black hover:underline">{{ $sc['name'] }} <span class="text-xs text-gray-400">{{ $sc['count'] }}</span></a></li>
+                                        @endforeach
+                                    </ul>
+                                    <p class="mt-5 pt-4 border-t border-gray-100 text-[11px] text-gray-500 leading-relaxed">Cash on delivery across Pakistan. Free delivery on orders over Rs. 9,999.</p>
+                                </div>
+                                <div class="col-span-8 p-6">
+                                    <p class="text-[11px] font-black uppercase tracking-[0.15em] mb-4" style="color: #7B1B2A;">Biggest savings right now</p>
+                                    <div class="grid grid-cols-3 gap-4">
+                                        @foreach($saleMenu['featured'] as $fp)
+                                            <a href="{{ route('product.show', $fp['slug']) }}" class="group block">
+                                                <div class="relative aspect-[4/5] bg-gray-100 overflow-hidden">
+                                                    @if($fp['image'])<img src="{{ $fp['image'] }}" alt="{{ $fp['name'] }}" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">@endif
+                                                    <span class="absolute top-0 left-0 text-white text-[10px] font-extrabold px-2 py-1 tracking-widest" style="background-color: #7B1B2A;">-{{ $fp['pct'] }}%</span>
+                                                </div>
+                                                <p class="mt-2 text-xs font-semibold text-gray-900 leading-snug line-clamp-2">{{ $fp['name'] }}</p>
+                                                <p class="text-xs mt-0.5"><span class="font-bold" style="color: #7B1B2A;">Rs. {{ number_format($fp['price']) }}</span> <span class="text-gray-400 line-through ml-1">Rs. {{ number_format($fp['was']) }}</span></p>
+                                            </a>
+                                        @endforeach
+                                    </div>
+                                    <a href="{{ route('shop.index', ['on_sale' => 1]) }}" class="mt-5 inline-block text-xs font-black uppercase tracking-widest text-white px-5 py-3" style="background-color: #7B1B2A;">View all {{ $saleMenu['count'] }} sale items</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    @else
                     <a href="{{ route('shop.index', ['on_sale' => 1]) }}" class="nav-link text-[12px] font-black uppercase tracking-[0.1em] whitespace-nowrap hover:opacity-80 transition-opacity" style="color: #7B1B2A;">SALE</a>
+                    @endif
                 </div>
             </div>
         </div>
@@ -316,7 +355,7 @@ var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n
                     <a href="{{ route('shop.index', ['sort' => 'newest']) }}" class="text-lg font-medium text-gray-900 border-b border-gray-100 pb-2">New Arrivals</a>
                     <a href="{{ route('shop.index', ['on_sale' => 1]) }}" class="text-lg font-bold border-b border-gray-100 pb-2 flex items-center justify-between" style="color: #7B1B2A;">
                         <span>Sale</span>
-                        <span class="text-white text-[9px] font-extrabold px-2 py-0.5 rounded-sm uppercase tracking-widest" style="background-color: #7B1B2A;">Hot</span>
+                        <span class="text-white text-[9px] font-extrabold px-2 py-0.5 rounded-sm uppercase tracking-widest" style="background-color: #7B1B2A;">{{ !empty($saleMenu) ? 'Up to ' . $saleMenu['max_pct'] . '% off' : 'Hot' }}</span>
                     </a>
                     @foreach($categories as $category)
                         <a href="{{ route('shop.category', $category->slug) }}" class="text-lg font-medium text-gray-900 border-b border-gray-100 pb-2">{{ $category->name }}</a>

@@ -25,6 +25,34 @@ class AppServiceProvider extends ServiceProvider
         view()->composer('layouts.app', function ($view) {
             $view->with('categories', \App\Models\Category::where('is_active', true)->orderBy('display_order')->get());
 
+            // Sale mega menu: cached for a few minutes so the header stays fast
+            $view->with('saleMenu', \Illuminate\Support\Facades\Cache::remember('sale_menu_v1', 300, function () {
+                try {
+                    $onSale = \App\Models\Product::where('is_active', true)
+                        ->where('sale_price', '>', 0)->whereColumn('sale_price', '<', 'base_price');
+
+                    $rows = (clone $onSale)->with('primaryImage')->get();
+                    if ($rows->isEmpty()) {
+                        return null;
+                    }
+                    $pct = fn ($p) => (int) round(($p->base_price - $p->sale_price) / $p->base_price * 100);
+
+                    $cats = \App\Models\Category::where('is_active', true)->orderBy('display_order')->get()
+                        ->map(fn ($c) => ['name' => $c->name, 'slug' => $c->slug, 'count' => $rows->where('category_id', $c->id)->count()])
+                        ->filter(fn ($c) => $c['count'] > 0)->values()->all();
+
+                    $featured = $rows->sortByDesc($pct)->take(3)->map(fn ($p) => [
+                        'name' => $p->name, 'slug' => $p->slug, 'pct' => $pct($p),
+                        'price' => $p->sale_price, 'was' => $p->base_price,
+                        'image' => $p->primaryImage && $p->primaryImage->image_path ? \App\Helpers\ImageHelper::thumb($p->primaryImage->image_path, 480) : null,
+                    ])->values()->all();
+
+                    return ['count' => $rows->count(), 'max_pct' => $rows->map($pct)->max(), 'categories' => $cats, 'featured' => $featured];
+                } catch (\Throwable $e) {
+                    return null;
+                }
+            }));
+
             // Cart Data
             $sessionId = \Illuminate\Support\Facades\Session::get('cart_session_id');
             $userId = auth()->id();
